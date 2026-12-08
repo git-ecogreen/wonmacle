@@ -377,6 +377,21 @@ function setupTabs() {
   addEventListener("resize", setTopH);
   $("#tabs").innerHTML = TABS.map(([k, label]) => `<a href="#${k}" data-tab="${k}">${ICON[k]}<span>${label}</span></a>`).join("");
   addEventListener("hashchange", () => { scrollTo(0, 0); render(true); });
+  // 뒤로가기 2번이면 나가게: 기록은 [들어온 화면, 지금 탭] 두 칸만. 탭을 옮기면 둘째 칸을 바꿔 쓴다
+  if (!history.state) {
+    history.replaceState({ base: 1 }, "");
+    history.pushState({ tab: 1 }, "");
+  }
+  document.addEventListener("click", (ev) => {
+    const a = ev.target.closest('a[href^="#"]');
+    if (!a || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+    ev.preventDefault();
+    if (a.getAttribute("href") === location.hash) { scrollTo(0, 0); return; }
+    if (history.state && history.state.tab) history.replaceState({ tab: 1 }, "", a.getAttribute("href"));
+    else history.pushState({ tab: 1 }, "", a.getAttribute("href")); // 첫 칸으로 돌아와 있으면 다시 한 칸 쌓기
+    scrollTo(0, 0);
+    render(true);
+  });
 }
 
 document.addEventListener("click", (ev) => {
