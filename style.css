@@ -1,4 +1,10 @@
 /* 원마클 훈련방 대시보드 */
+/* 글꼴은 사이트에 직접 넣음(tools/make_fonts.py): 한글 2350자 + 영문·숫자 */
+@font-face { font-family: "Pretendard"; font-weight: 400; font-display: swap; src: url(fonts/pretendard-400.woff2) format("woff2"); }
+@font-face { font-family: "Pretendard"; font-weight: 600; font-display: swap; src: url(fonts/pretendard-600.woff2) format("woff2"); }
+@font-face { font-family: "Pretendard"; font-weight: 700; font-display: swap; src: url(fonts/pretendard-700.woff2) format("woff2"); }
+@font-face { font-family: "Pretendard"; font-weight: 800; font-display: swap; src: url(fonts/pretendard-800.woff2) format("woff2"); }
+@font-face { font-family: "Black Han Sans"; font-weight: 400; font-display: swap; src: url(fonts/blackhansans.woff2) format("woff2"); }
 :root {
   --navy: #2E3792;
   --navy-deep: #1F2670;
@@ -24,7 +30,7 @@
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 76px; scroll-padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 24px); }
 body {
   margin: 0; background: var(--bg); color: var(--ink);
-  font-family: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  font-family: Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   line-height: 1.55; word-break: keep-all;
   padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px);
 }
@@ -211,7 +217,21 @@ a.chip { display: inline-flex; align-items: center; text-decoration: none; }
 .sec-row h2.sec { margin: 8px 0; }
 .sec-row .chip { min-height: 44px; }
 
+.race-card .dl { display: inline-block; margin-top: 6px; font-style: normal; font-weight: 800; font-size: .88rem; color: #fff; background: var(--red-ink); border-radius: 6px; padding: 1px 8px; }
+.race-card[aria-pressed="true"] .dl { background: #fff; color: var(--red-ink); }
+
 /* 공지 */
+.next {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 14px; padding: 14px 16px; min-height: 60px;
+  background: var(--paper); border: 2px solid var(--ink); border-radius: var(--radius); color: var(--ink); text-decoration: none;
+}
+.next:hover { border-color: var(--navy); }
+.next .ev-type { flex: 0 0 auto; margin: 0; }
+.next-main { flex: 1; min-width: 0; }
+.next-main b { display: block; line-height: 1.35; }
+.next-main span { display: block; color: var(--ink-2); font-size: .92rem; }
+.next-d { flex: 0 0 auto; font-family: "Black Han Sans", sans-serif; font-size: 1.9rem; line-height: 1; color: var(--navy); }
+.next-d.today { color: var(--red); }
 .notices { display: flex; flex-direction: column; gap: 12px; }
 .notice { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
 .notice.pin { border-color: var(--navy); box-shadow: inset 4px 0 0 var(--red); }

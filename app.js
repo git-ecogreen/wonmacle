@@ -106,10 +106,19 @@ function linkify(text) {
   return String(text || "").split(/(https?:\/\/[^\s<>"']+)/).map((part, i) =>
     i % 2 ? `<a href="${esc(part)}" target="_blank" rel="noopener noreferrer">${esc(part)}</a>` : esc(part)).join("");
 }
+// 공지 맨 위: 다가오는 일정 한 줄(누르면 일정 탭)
+function nextLine() {
+  const x = D.schedule.find((s) => s.date >= TODAY);
+  if (!x) return "";
+  const n = dday(x.date);
+  return `<a class="next" href="#schedule"><span class="ev-type ${typeClass(x.type)}">${esc(x.type)}</span>
+    <span class="next-main"><b>${esc(x.title)}</b><span>${esc(md(x.date))}${x.time ? " " + esc(x.time) : ""}${x.place ? " / " + esc(x.place) : ""}</span></span>
+    <span class="next-d${n === 0 ? " today" : ""}">${n === 0 ? "오늘" : `<span aria-hidden="true">D-${n}</span><span class="sr">${n}일 남음</span>`}</span></a>`;
+}
 function viewNotice() {
   const list = [...(D.notices || [])].sort((a, b) => (b.pin - a.pin) || (b.date || "").localeCompare(a.date || ""));
-  if (!list.length) return header("공지") + empty("등록된 공지가 없습니다.", "엑셀 '공지' 시트에 적으면 여기에 나옵니다.");
-  return header("공지", "훈련방 공지를 모아 봅니다") +
+  if (!list.length) return header("공지") + nextLine() + empty("등록된 공지가 없습니다.", "엑셀 '공지' 시트에 적으면 여기에 나옵니다.");
+  return header("공지", "훈련방 공지를 모아 봅니다") + nextLine() +
     `<div class="notices">${list.map((n) => `<article class="notice${n.pin ? " pin" : ""}">
       <div class="n-head">${n.pin ? `<span class="n-pin">${ICON.pin}중요</span>` : ""}${n.date ? `<time datetime="${esc(n.date)}">${esc(md(n.date))}</time>` : ""}</div>
       <h2>${esc(n.title)}</h2>
@@ -191,8 +200,10 @@ function viewRaces() {
   const cards = races.map((r) => {
     const n = D.entries.filter((e) => e.race === r.name && joined(e)).length;
     const done = r.date && r.date < TODAY;
+    const dl = r.deadline && r.deadline >= TODAY && !done ? dday(r.deadline) : null; // 클럽 마감 전에만
     return `<button type="button" class="race-card${done ? " done" : ""}" data-race="${esc(r.name)}" aria-pressed="${r.name === state.race}"><b>${esc(r.name)}</b>
-      <span>${r.date ? esc(ymdShort(r.date)) : "날짜 미정"} / ${n}명 ${done ? "참가" : "신청"}</span></button>`;
+      <span>${r.date ? esc(ymdShort(r.date)) : "날짜 미정"} / ${n}명 ${done ? "참가" : "신청"}</span>
+      ${dl === null ? "" : `<em class="dl">${dl === 0 ? "오늘 신청 마감" : `신청 마감 D-${dl}`}<span class="sr"> (${esc(md(r.deadline))})</span></em>`}</button>`;
   }).join("");
   const top = header("대회참가현황", "대회를 누르면 그 대회 참가자만, 이름을 누르면 대회 기록을 볼 수 있습니다") +
     (cards ? `<div class="race-row" role="group" aria-label="대회 선택">${cards}</div>` : "");
