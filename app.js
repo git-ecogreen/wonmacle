@@ -194,6 +194,9 @@ function updateMembers() {
 }
 
 /* ---------- 화면: 대회참가현황 ---------- */
+// 기수 오름차순(선배 먼저), 기수가 없으면 맨 뒤, 같은 기수는 이름순
+const genNum = (m) => (Number.isFinite(parseFloat(m.gen)) ? parseFloat(m.gen) : 1e9);
+const byGen = (a, b) => genNum(a) - genNum(b) || a.name.localeCompare(b.name, "ko");
 function viewRaces() {
   const races = [...D.races].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
   if (state.race && !races.some((r) => r.name === state.race)) state.race = null;
@@ -212,7 +215,7 @@ function viewRaces() {
     const r = races.find((x) => x.name === state.race);
     const done = r.date && r.date < TODAY;
     const list = D.entries.filter((e) => e.race === r.name && joined(e) && IDX.member.has(e.name))
-      .sort((a, b) => (a.sec || 1e9) - (b.sec || 1e9) || a.name.localeCompare(b.name, "ko"));
+      .sort((a, b) => byGen(IDX.member.get(a.name), IDX.member.get(b.name)));
     const byName = new Map(list.map((e) => [e.name, e]));
     return top +
       `<div class="sec-row"><h2 class="sec">${esc(r.name)} ${done ? "참가" : "신청"} 회원 ${list.length}명</h2>
@@ -230,7 +233,7 @@ function viewRaces() {
   const people = D.members
     .map((m) => ({ m, n: (IDX.entriesBy.get(m.name) || []).filter(joined).length }))
     .filter((x) => x.n)
-    .sort((a, b) => b.n - a.n || a.m.name.localeCompare(b.m.name, "ko"));
+    .sort((a, b) => byGen(a.m, b.m));
   const count = new Map(people.map((x) => [x.m.name, x.n]));
   return top +
     `<h2 class="sec">참가 회원 ${people.length}명</h2>` +
