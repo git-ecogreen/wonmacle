@@ -346,3 +346,8 @@ dialog::backdrop { background: rgba(20,24,56,.45); }
   .tabs, .top { display: none; }
   body { padding: 0; }
 }
+
+/* 첫 뒤로가기 안내 */
+#toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translate(-50%, 8px); background: rgba(20, 24, 60, .92); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 15px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 50; white-space: nowrap; }
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { #toast { transition: none; } }

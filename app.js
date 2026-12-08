@@ -99,6 +99,16 @@ function header(title, sub) {
 const TYPE_CLASS = { "정기대회": "race", "정기훈련": "train", "월례회의": "meet", "행사": "event" };
 const typeClass = (t) => (has(TYPE_CLASS, t) ? TYPE_CLASS[t] : "");
 function announce(text) { $("#live").textContent = text; }
+let shownHash = location.hash; // 지금 화면에 보이는 탭 주소
+let toastTimer;
+function toast(text) {
+  const el = $("#toast") || document.body.appendChild(Object.assign(document.createElement("div"), { id: "toast" }));
+  el.textContent = text;
+  el.className = "show";
+  announce(text);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = ""; }, 2000);
+}
 
 /* ---------- 화면: 공지 ---------- */
 // 주소(http…)는 눌러 열 수 있게. 나머지 글자는 모두 이스케이프
@@ -376,7 +386,17 @@ function setupTabs() {
   setTopH();
   addEventListener("resize", setTopH);
   $("#tabs").innerHTML = TABS.map(([k, label]) => `<a href="#${k}" data-tab="${k}">${ICON[k]}<span>${label}</span></a>`).join("");
-  addEventListener("hashchange", () => { scrollTo(0, 0); render(true); });
+  addEventListener("hashchange", () => {
+    if (location.hash === shownHash) return; // 첫 뒤로가기: 보던 탭 그대로
+    shownHash = location.hash;
+    scrollTo(0, 0); render(true);
+  });
+  // 첫 뒤로가기는 화면을 바꾸지 않고 안내만, 한 번 더 누르면 나간다
+  addEventListener("popstate", () => {
+    if (!(history.state && history.state.base) || sheet.open) return;
+    history.replaceState({ base: 1 }, "", shownHash || location.pathname + location.search);
+    toast("한 번 더 누르면 나갑니다");
+  });
   // 뒤로가기 2번이면 나가게: 기록은 [들어온 화면, 지금 탭] 두 칸만. 탭을 옮기면 둘째 칸을 바꿔 쓴다
   if (!history.state) {
     history.replaceState({ base: 1 }, "");
@@ -389,6 +409,7 @@ function setupTabs() {
     if (a.getAttribute("href") === location.hash) { scrollTo(0, 0); return; }
     if (history.state && history.state.tab) history.replaceState({ tab: 1 }, "", a.getAttribute("href"));
     else history.pushState({ tab: 1 }, "", a.getAttribute("href")); // 첫 칸으로 돌아와 있으면 다시 한 칸 쌓기
+    shownHash = location.hash;
     scrollTo(0, 0);
     render(true);
   });
