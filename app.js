@@ -124,7 +124,7 @@ function bodyHtml(text) {
 function viewNotice() {
   const list = [...(D.notices || [])].sort((a, b) => (b.pin - a.pin) || (b.date || "").localeCompare(a.date || ""));
   if (!list.length) return header("공지") + empty("등록된 공지가 없습니다.", "");
-  return `${PIN}<div class="stick">${header("공지", "훈련방 공지를 모아 봅니다")}</div>` +
+  return `<div class="stick">${header("공지", "훈련방 공지를 모아 봅니다")}</div>` +
     `<div class="notices">${list.map((n) => `<article class="notice${n.pin ? " pin" : ""}">
       <div class="n-head">${n.pin ? `<span class="n-pin">${ICON.pin}중요</span>` : ""}${n.date ? `<time datetime="${esc(n.date)}">${esc(md(n.date))}</time>` : ""}</div>
       <h2>${esc(n.title)}</h2>
@@ -169,8 +169,8 @@ function viewSchedule() {
         ${x.memo ? `<span class="ev-memo">${esc(x.memo)}</span>` : ""}</div>
     </li>`;
   }).join("");
-  return `${PIN}<div class="stick">${header("월별 일정", "정기대회, 정기훈련, 월례회의 등 단체 일정")}${bib}` +
-    `<div class="chips" role="group" aria-label="월 선택">${chips}</div></div><ul class="agenda">${list}</ul>`;
+  return `<div class="stick s-head">${header("월별 일정", "정기대회, 정기훈련, 월례회의 등 단체 일정")}</div>${bib}` +
+    `<div class="stick s-under"><div class="chips" role="group" aria-label="월 선택">${chips}</div></div><ul class="agenda">${list}</ul>`;
 }
 
 /* ---------- 화면: 회원명부 ---------- */
@@ -187,7 +187,7 @@ function memberList() {
 }
 function viewMembers() {
   const n = memberMatches().length;
-  return `${PIN}<div class="stick">${header("회원명부", "이름을 누르면 자세한 내용을 볼 수 있습니다")}<div class="toolbar"><input class="search" id="q" type="search" placeholder="이름·기수·전화번호 찾기" value="${esc(state.query)}" aria-label="회원 찾기" autocomplete="off">
+  return `<div class="stick">${header("회원명부", "이름을 누르면 자세한 내용을 볼 수 있습니다")}<div class="toolbar"><input class="search" id="q" type="search" placeholder="이름·기수·전화번호 찾기" value="${esc(state.query)}" aria-label="회원 찾기" autocomplete="off">
      <span class="count" id="mcount">${n}명</span></div></div><div id="mlist">${memberList()}</div>`;
 }
 // 입력칸은 그대로 두고 목록만 바꾼다(한글 조합이 끊기지 않게)
@@ -213,7 +213,7 @@ function viewRaces() {
       <span>${r.date ? esc(ymdShort(r.date)) : "날짜 미정"} / ${n}명 ${done ? "참가" : "신청"}</span>
       ${dl === null ? "" : `<em class="dl">${dl === 0 ? "오늘 신청 마감" : `신청 마감 D-${dl}`}<span class="sr"> (${esc(md(r.deadline))})</span></em>`}</button>`;
   }).join("");
-  const top = (sec) => `${PIN}<div class="stick">${header("대회참가현황", "대회를 누르면 그 대회 참가자만, 이름을 누르면 대회 기록을 볼 수 있습니다")}${cards ? `<div class="race-row" role="group" aria-label="대회 선택">${cards}</div>` : ""}${sec}</div>`;
+  const top = (sec) => `<div class="stick">${header("대회참가현황", "대회를 누르면 그 대회 참가자만, 이름을 누르면 대회 기록을 볼 수 있습니다")}${cards ? `<div class="race-row" role="group" aria-label="대회 선택">${cards}</div>` : ""}${sec}</div>`;
 
   if (state.race) {
     const r = races.find((x) => x.name === state.race);
@@ -260,7 +260,7 @@ function viewTraining() {
     .sort((a, b) => byGen(a.m, b.m));
   const sum = people.reduce((a, x) => a + x.n, 0);
   return (D.demo ? `<p class="demo">지금 보이는 출석은 화면 확인용 <b>예시</b>입니다. 실제 출석부 기록이 아닙니다.</p>` : "") +
-    `${PIN}<div class="stick">${header("정기훈련 참가현황", "분기마다 한 번이라도 참석한 회원입니다")}
+    `<div class="stick">${header("정기훈련 참가현황", "분기마다 한 번이라도 참석한 회원입니다")}
     <div class="chips" role="group" aria-label="분기 선택">${chips}</div>
     <div class="stats">
       <div class="stat"><b>${people.length}명</b><span>참석 회원</span></div>
@@ -353,16 +353,24 @@ function render(focusMain, refocus) {
   const el = refocus && $(refocus);
   if (el) el.focus({ preventScroll: true });
   else if (focusMain) $("#main").focus({ preventScroll: true });
+  setTopH();
 }
 
-const PIN = '<div class="stick-at" aria-hidden="true"></div>'; // 고정 영역의 원래 자리
+// 버튼을 눌러 목록이 바뀌면, 내려가 있던 화면을 목록 첫 줄로 (고정 영역들 바로 아래)
 function toListTop() {
-  const at = $(".stick-at");
-  if (!at) return;
-  const y = at.getBoundingClientRect().top + scrollY - $(".top").offsetHeight;
+  const sticks = [...document.querySelectorAll("#main .stick")];
+  const list = sticks.length && sticks[sticks.length - 1].nextElementSibling;
+  if (!list) return;
+  const y = list.getBoundingClientRect().top + scrollY - $(".top").offsetHeight - sticks.reduce((a, s) => a + s.offsetHeight, 0);
   if (scrollY > y) scrollTo(0, y);
 }
-function setTopH() { document.documentElement.style.setProperty("--top-h", `${$(".top").offsetHeight}px`); }
+// 로고 줄 높이, 일정 탭 제목 높이(월 버튼이 그 바로 아래에 붙도록)
+function setTopH() {
+  const st = document.documentElement.style;
+  st.setProperty("--top-h", `${$(".top").offsetHeight}px`);
+  const h = $(".s-head");
+  if (h) st.setProperty("--head-h", `${h.offsetHeight}px`);
+}
 
 function setupTabs() {
   setTopH();

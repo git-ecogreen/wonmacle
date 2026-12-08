@@ -135,6 +135,9 @@ h2.sec { font-size: 1.08rem; margin: 26px 0 10px; }
   box-shadow: 0 6px 8px -8px rgba(27,32,72,.25);
 }
 .stick .chips { margin-bottom: 0; }
+/* 일정 탭: 제목만 고정, 다가오는 일정표는 제목 밑으로 스크롤, 월 버튼은 제목 바로 아래 고정 */
+.stick.s-head { box-shadow: none; z-index: 16; }
+.stick.s-under { top: calc(var(--top-h, 62px) + var(--head-h, 72px)); padding-top: 4px; }
 .stick .toolbar { margin-bottom: 8px; }
 .stick .race-row { margin-bottom: 0; }
 .stick h2.sec { margin: 12px 0 8px; }
