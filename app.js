@@ -263,6 +263,15 @@ function viewTraining() {
 
 /* ---------- 상세 시트 ---------- */
 let opener = null;
+let sheetDates = []; // 훈련 탭 상세: 지금 보고 있는 회원의 출석일
+// q = 0 이면 전체(분기별로 묶어서), 1~4 면 그 분기만
+function attList(q) {
+  const groups = [1, 2, 3, 4].filter((k) => !q || k === q)
+    .map((k) => ({ k, dates: sheetDates.filter((d) => IDX.qOf.get(d) === k).sort() })).filter((x) => x.dates.length);
+  if (!groups.length) return `<p class="muted">${q ? `${q}분기에 ` : ""}출석한 정기훈련이 없습니다.</p>`;
+  return groups.map((x) => `<h4 class="q-head">${x.k}분기 출석 ${x.dates.length}회</h4>
+    <ul class="att">${x.dates.map((d) => `<li>${esc(ymdShort(d))} (${WD[toDate(d).getDay()]})</li>`).join("")}</ul>`).join("");
+}
 function openPerson(name, from) {
   const m = IDX.member.get(name);
   if (!m) return;
@@ -278,17 +287,18 @@ function openPerson(name, from) {
   const tab = current(); // 대회 탭 = 대회만, 훈련 탭 = 훈련만, 그 밖(회원) = 둘 다
   const showRace = tab !== "training", showTrain = tab !== "races";
   const past = D.training.sessions.filter((s) => s.date <= TODAY).length;
-  const byQ = [1, 2, 3, 4].map((q) => ({ q, dates: tr.dates.filter((d) => IDX.qOf.get(d) === q).sort() })).filter((x) => x.dates.length);
+  sheetDates = tr.dates;
   const raceHtml = `<h3>대회 참가 ${list.filter(joined).length}회</h3>
     ${pbs.length ? `<div class="pb">${pbs.map((e) => `<div><span>${esc(e.event)} 최고기록</span><b>${esc(e.record)}</b></div>`).join("")}</div>` : ""}
     ${rows ? `<table class="rec"><thead><tr><th>날짜</th><th>대회</th><th>기록</th></tr></thead><tbody>${rows}</tbody></table>`
       : '<p class="muted">참가한 정기대회가 없습니다.</p>'}`;
   const trainHtml = `<h3>정기훈련 출석 ${tr.dates.length}회${D.demo ? " (예시)" : ""}${tab === "training" && past ? ` <small class="muted">/ 지금까지 훈련 ${past}회</small>` : ""}</h3>
-    <div class="qbar">${tr.q.map((n, i) => `<div><b>${n}</b><span>${i + 1}분기</span></div>`).join("")}</div>
     ${tab === "training"
-      ? (byQ.length ? byQ.map((x) => `<h4 class="q-head">${x.q}분기 출석 ${x.dates.length}회</h4>
-          <ul class="att">${x.dates.map((d) => `<li>${esc(ymdShort(d))} (${WD[toDate(d).getDay()]})</li>`).join("")}</ul>`).join("") : '<p class="muted">출석한 정기훈련이 없습니다.</p>')
-      : (tr.dates.length ? `<div class="dates">${tr.dates.map((d) => `<span>${esc(ymdShort(d))}</span>`).join("")}</div>` : "")}`;
+      ? `<div class="qbar q5" role="group" aria-label="출석일 보기">${[tr.dates.length, ...tr.q].map((n, i) =>
+          `<button type="button" data-sq="${i}" aria-pressed="${i === 0}"><b>${n}</b><span>${i ? `${i}분기` : "전체"}</span></button>`).join("")}</div>
+        <div id="att-list">${attList(0)}</div>`
+      : `<div class="qbar">${tr.q.map((n, i) => `<div><b>${n}</b><span>${i + 1}분기</span></div>`).join("")}</div>
+        ${tr.dates.length ? `<div class="dates">${tr.dates.map((d) => `<span>${esc(ymdShort(d))}</span>`).join("")}</div>` : ""}`}`;
   $("#sheet-body").innerHTML = `
     <div class="grip" aria-hidden="true"></div>
     <div class="sheet-head">${avatar(m)}
@@ -346,6 +356,10 @@ document.addEventListener("click", (ev) => {
     return;
   }
   if (t.dataset.name) openPerson(t.dataset.name, t);
+  else if (t.dataset.sq !== undefined) { // 훈련 상세: 전체/분기 출석일
+    for (const b of document.querySelectorAll("[data-sq]")) b.setAttribute("aria-pressed", String(b === t));
+    $("#att-list").innerHTML = attList(+t.dataset.sq);
+  }
   else if (t.dataset.close !== undefined) closeSheet();
   else if (t.dataset.month) { state.month = t.dataset.month; render(false, `[data-month="${CSS.escape(state.month)}"]`); }
   else if (t.dataset.q) { state.q = +t.dataset.q; render(false, `[data-q="${state.q}"]`); }
