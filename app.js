@@ -20,14 +20,21 @@ const ICON = {
   races: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><circle cx="6.3" cy="8.3" r=".6"/><circle cx="17.7" cy="8.3" r=".6"/><circle cx="6.3" cy="15.7" r=".6"/><circle cx="17.7" cy="15.7" r=".6"/><path d="M9 12h6"/></svg>',
   settle: '<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7"/></svg>',
   training: '<svg viewBox="0 0 24 24"><circle cx="14" cy="4.5" r="2"/><path d="M6 21l3.5-6 3 2.5 1.5 3.5M9.5 15l1.5-5.5 3.5 1.5 2.5 2.5h3M11 9.5L7.5 9 5 11.5"/></svg>',
-  reports: '<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>',
   phone: '<svg viewBox="0 0 24 24"><path d="M5 3.5h3.5l1.8 4.5-2.3 1.4a11 11 0 0 0 6.6 6.6l1.4-2.3 4.5 1.8V19a2 2 0 0 1-2 2A16.5 16.5 0 0 1 3 5.5a2 2 0 0 1 2-2z"/></svg>',
   copy: '<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg>',
 };
 const TABS = [
   ["schedule", "일정"], ["members", "회원"], ["races", "대회"],
-  ["settle", "정산"], ["training", "훈련"], ["reports", "결산"],
+  ["settle", "정산"], ["training", "훈련"],
 ];
+// 결산(#reports)은 '정산' 탭 안의 두 번째 화면 (하단 탭 5개 이하 지침)
+const MONEY = [["settle", "대회별 정산"], ["reports", "월별 결산"]];
+const tabOf = (view) => (view === "reports" ? "settle" : view);
+function moneyNav(active) {
+  return `<nav class="chips" aria-label="정산 종류">${MONEY.map(([k, label]) =>
+    `<a class="chip" href="#${k}"${k === active ? ' aria-current="page"' : ""}>${label}</a>`).join("")}</nav>`;
+}
+
 
 let D = null;          // 현재 연도 데이터
 let IDX = null;        // 계산해 둔 색인
@@ -184,13 +191,13 @@ function viewSettle() {
   // 끝난 대회(최근 순) 먼저, 다가오는 대회는 그 아래(가까운 순)
   const list = [...D.settlements].sort((a, b) => ran(b) - ran(a) || (ran(a) ? (b.date || "").localeCompare(a.date || "") : a.date.localeCompare(b.date)));
   const firstOpen = (list[0] || {}).race;
-  return header("대회별 정산", "대회마다 정산 내용을 언제든 볼 수 있습니다") +
+  return header("정산", "대회별 정산과 모임통장 월별 결산") + moneyNav("settle") +
     (list.length ? `<div class="notes">${list.map((x) => noteBlock(x.race, x.date ? md(x.date) + (x.date > TODAY ? " 예정" : "") : "", x.text, x.race === firstOpen)).join("")}</div>`
       : empty("정산 문구가 없습니다.", "대회별정산 시트에 대회를 입력하면 나옵니다."));
 }
 function viewReports() {
   const list = [...D.reports].sort((a, b) => b.month.localeCompare(a.month));
-  return header("월별 결산", "모임통장 월별 결산 보고") +
+  return header("정산", "대회별 정산과 모임통장 월별 결산") + moneyNav("reports") +
     (list.length ? `<div class="notes">${list.map((x, i) => {
       const [y, m] = x.month.split("-");
       return noteBlock(`${y}년 ${+m}월 결산`, "", x.text, i === 0);
@@ -268,9 +275,9 @@ function current() {
 }
 function render(focus) {
   const tab = current();
-  for (const a of document.querySelectorAll("#tabs a")) a.setAttribute("aria-current", a.dataset.tab === tab ? "page" : "false");
+  for (const a of document.querySelectorAll("#tabs a")) a.setAttribute("aria-current", a.dataset.tab === tabOf(tab) ? "page" : "false");
   $("#main").innerHTML = (D.demo && tab !== "training" ? '<p class="demo">미리보기용 <b>예시</b> 데이터(훈련 출석·대회 기록)가 들어 있습니다.</p>' : "") + VIEWS[tab]();
-  document.title = `원마클 훈련방 | ${TABS.find((t) => t[0] === tab)[1]}`;
+  document.title = `원마클 훈련방 | ${(MONEY.find((t) => t[0] === tab) || TABS.find((t) => t[0] === tab))[1]}`;
   if (focus) $("#main").focus({ preventScroll: true });
 }
 

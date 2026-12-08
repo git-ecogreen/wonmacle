@@ -5,15 +5,16 @@
   --red: #ED1C24;
   --ink: #1B2048;
   --ink-2: #4A5070;
-  --ink-3: #7A7F98;
+  --ink-3: #5C6180;   /* 흰 바탕·회색 바탕 모두 4.5:1 이상 */
+  --red-ink: #C8102E; /* 빨강 글씨·배지용(흰 글씨 4.5:1 이상). --red는 장식·큰 글씨에만 */
   --line: #E2E5EE;
   --bg: #F1F3F8;
   --paper: #FFFFFF;
   --tint: #EEF0FA;
-  --c-race: #ED1C24;
+  --c-race: var(--red-ink);
   --c-train: #2E3792;
   --c-meet: #0F7B6C;
-  --c-event: #B26A00;
+  --c-event: #985700;
   --c-etc: #6B6F86;
   --radius: 14px;
   --nav-h: 68px;
@@ -54,7 +55,7 @@ button, select, input { font: inherit; color: inherit; }
 /* 메뉴: 폰 = 아래 탭, PC = 왼쪽 */
 .tabs {
   position: fixed; z-index: 30; left: 0; right: 0; bottom: 0;
-  display: grid; grid-template-columns: repeat(6, 1fr);
+  display: grid; grid-template-columns: repeat(5, 1fr);
   background: var(--paper); border-top: 1px solid var(--line);
   padding-bottom: env(safe-area-inset-bottom);
   box-shadow: 0 -4px 18px rgba(27,32,72,.06);
@@ -105,7 +106,7 @@ h2.sec { font-size: 1.08rem; margin: 26px 0 10px; }
   border-bottom: 2px solid var(--ink); padding-bottom: 8px; margin-bottom: 8px;
   font-weight: 800; font-size: .85rem; color: var(--ink-2);
 }
-.bib-strip .tag { color: #fff; background: var(--red); border-radius: 6px; padding: 2px 10px; font-size: .8rem; }
+.bib-strip .tag { color: #fff; background: var(--red-ink); border-radius: 6px; padding: 2px 10px; font-size: .8rem; }
 .bib-strip .tag.train { background: var(--c-train); }
 .bib-strip .tag.meet { background: var(--c-meet); }
 .bib-strip .tag.event { background: var(--c-event); }
@@ -124,7 +125,8 @@ h2.sec { font-size: 1.08rem; margin: 26px 0 10px; }
   flex: 0 0 auto; border: 1.5px solid var(--line); background: var(--paper); color: var(--ink-2);
   border-radius: 999px; padding: 8px 16px; font-weight: 700; cursor: pointer; min-height: 44px;
 }
-.chip[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+a.chip { display: inline-flex; align-items: center; text-decoration: none; }
+.chip[aria-pressed="true"], .chip[aria-current="page"] { background: var(--navy); border-color: var(--navy); color: #fff; }
 .chip small { font-weight: 600; opacity: .75; margin-left: 4px; }
 
 /* 일정 목록 */
@@ -136,7 +138,7 @@ h2.sec { font-size: 1.08rem; margin: 26px 0 10px; }
 .day { text-align: center; line-height: 1.1; padding-top: 2px; }
 .day b { display: block; font-size: 1.6rem; font-weight: 800; }
 .day span { font-size: .82rem; color: var(--ink-3); font-weight: 700; }
-.day.sun span, .day.sun b { color: var(--red); }
+.day.sun span, .day.sun b { color: var(--red-ink); }
 .ev-type { display: inline-block; font-size: .76rem; font-weight: 800; color: #fff; border-radius: 5px; padding: 1px 8px; margin-bottom: 3px; background: var(--c-etc); }
 .ev-type.race { background: var(--c-race); }
 .ev-type.train { background: var(--c-train); }
