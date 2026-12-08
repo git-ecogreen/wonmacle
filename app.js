@@ -124,7 +124,7 @@ function bodyHtml(text) {
 function viewNotice() {
   const list = [...(D.notices || [])].sort((a, b) => (b.pin - a.pin) || (b.date || "").localeCompare(a.date || ""));
   if (!list.length) return header("공지") + empty("등록된 공지가 없습니다.", "");
-  return `<div class="stick">${header("공지", "훈련방 공지를 모아 봅니다")}</div>` +
+  return `<div class="stick">${header("공지", "공지를 모아 봅니다")}</div>` +
     `<div class="notices">${list.map((n) => `<article class="notice${n.pin ? " pin" : ""}">
       <div class="n-head">${n.pin ? `<span class="n-pin">${ICON.pin}중요</span>` : ""}${n.date ? `<time datetime="${esc(n.date)}">${esc(md(n.date))}</time>` : ""}</div>
       <h2>${esc(n.title)}</h2>
