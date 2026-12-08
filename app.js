@@ -106,19 +106,10 @@ function linkify(text) {
   return String(text || "").split(/(https?:\/\/[^\s<>"']+)/).map((part, i) =>
     i % 2 ? `<a href="${esc(part)}" target="_blank" rel="noopener noreferrer">${esc(part)}</a>` : esc(part)).join("");
 }
-// 공지 맨 위: 다가오는 일정 한 줄(누르면 일정 탭)
-function nextLine() {
-  const x = D.schedule.find((s) => s.date >= TODAY);
-  if (!x) return "";
-  const n = dday(x.date);
-  return `<a class="next" href="#schedule"><span class="ev-type ${typeClass(x.type)}">${esc(x.type)}</span>
-    <span class="next-main"><b>${esc(x.title)}</b><span>${esc(md(x.date))}${x.time ? " " + esc(x.time) : ""}${x.place ? " / " + esc(x.place) : ""}</span></span>
-    <span class="next-d${n === 0 ? " today" : ""}">${n === 0 ? "오늘" : `<span aria-hidden="true">D-${n}</span><span class="sr">${n}일 남음</span>`}</span></a>`;
-}
 function viewNotice() {
   const list = [...(D.notices || [])].sort((a, b) => (b.pin - a.pin) || (b.date || "").localeCompare(a.date || ""));
-  if (!list.length) return header("공지") + nextLine() + empty("등록된 공지가 없습니다.", "엑셀 '공지' 시트에 적으면 여기에 나옵니다.");
-  return header("공지", "훈련방 공지를 모아 봅니다") + nextLine() +
+  if (!list.length) return header("공지") + empty("등록된 공지가 없습니다.", "엑셀 '공지' 시트에 적으면 여기에 나옵니다.");
+  return header("공지", "훈련방 공지를 모아 봅니다") +
     `<div class="notices">${list.map((n) => `<article class="notice${n.pin ? " pin" : ""}">
       <div class="n-head">${n.pin ? `<span class="n-pin">${ICON.pin}중요</span>` : ""}${n.date ? `<time datetime="${esc(n.date)}">${esc(md(n.date))}</time>` : ""}</div>
       <h2>${esc(n.title)}</h2>
@@ -218,7 +209,7 @@ function viewRaces() {
       .sort((a, b) => byGen(IDX.member.get(a.name), IDX.member.get(b.name)));
     const byName = new Map(list.map((e) => [e.name, e]));
     return top +
-      `<div class="sec-row"><h2 class="sec">${esc(r.name)} ${done ? "참가" : "신청"} 회원 ${list.length}명</h2>
+      `<div class="sec-row"><h2 class="sec" title="${esc(r.name)}"><span class="sec-name">${esc(r.name)}</span> <span class="sec-n">${list.length}명 ${done ? "참가" : "신청"}</span></h2>
         <button type="button" class="chip" data-race="">전체 보기</button></div>
       <p class="page-sub">${[r.date ? md(r.date) : "", r.place].filter(Boolean).map(esc).join(" / ")}</p>` +
       (list.length
@@ -284,6 +275,20 @@ function openPerson(name, from) {
       <td>${esc(e.race)}<small>${esc(e.event)} / ${esc(entryStatus(e))}</small></td>
       <td class="t">${e.record && joined(e) ? esc(e.record) : '<span class="muted">-</span>'}</td></tr>`).join("");
   const birth = m.birth ? `${toDate(m.birth).getFullYear()}년 ${toDate(m.birth).getMonth() + 1}월 ${toDate(m.birth).getDate()}일${m.age != null ? ` (만 ${m.age}세)` : ""}` : "-";
+  const tab = current(); // 대회 탭 = 대회만, 훈련 탭 = 훈련만, 그 밖(회원) = 둘 다
+  const showRace = tab !== "training", showTrain = tab !== "races";
+  const past = D.training.sessions.filter((s) => s.date <= TODAY).length;
+  const byQ = [1, 2, 3, 4].map((q) => ({ q, dates: tr.dates.filter((d) => IDX.qOf.get(d) === q).sort() })).filter((x) => x.dates.length);
+  const raceHtml = `<h3>대회 참가 ${list.filter(joined).length}회</h3>
+    ${pbs.length ? `<div class="pb">${pbs.map((e) => `<div><span>${esc(e.event)} 최고기록</span><b>${esc(e.record)}</b></div>`).join("")}</div>` : ""}
+    ${rows ? `<table class="rec"><thead><tr><th>날짜</th><th>대회</th><th>기록</th></tr></thead><tbody>${rows}</tbody></table>`
+      : '<p class="muted">참가한 정기대회가 없습니다.</p>'}`;
+  const trainHtml = `<h3>정기훈련 출석 ${tr.dates.length}회${D.demo ? " (예시)" : ""}${tab === "training" && past ? ` <small class="muted">/ 지금까지 훈련 ${past}회</small>` : ""}</h3>
+    <div class="qbar">${tr.q.map((n, i) => `<div><b>${n}</b><span>${i + 1}분기</span></div>`).join("")}</div>
+    ${tab === "training"
+      ? (byQ.length ? byQ.map((x) => `<h4 class="q-head">${x.q}분기 출석 ${x.dates.length}회</h4>
+          <ul class="att">${x.dates.map((d) => `<li>${esc(ymdShort(d))} (${WD[toDate(d).getDay()]})</li>`).join("")}</ul>`).join("") : '<p class="muted">출석한 정기훈련이 없습니다.</p>')
+      : (tr.dates.length ? `<div class="dates">${tr.dates.map((d) => `<span>${esc(ymdShort(d))}</span>`).join("")}</div>` : "")}`;
   $("#sheet-body").innerHTML = `
     <div class="grip" aria-hidden="true"></div>
     <div class="sheet-head">${avatar(m)}
@@ -293,13 +298,8 @@ function openPerson(name, from) {
       <dt>연락처</dt><dd>${t ? `<a href="tel:${esc(t)}">${esc(m.phone)}</a>` : "-"}</dd>
       <dt>생년월일</dt><dd>${esc(birth)}</dd>
     </dl>
-    <h3>대회 참가 ${list.filter(joined).length}회</h3>
-    ${pbs.length ? `<div class="pb">${pbs.map((e) => `<div><span>${esc(e.event)} 최고기록</span><b>${esc(e.record)}</b></div>`).join("")}</div>` : ""}
-    ${rows ? `<table class="rec"><thead><tr><th>날짜</th><th>대회</th><th>기록</th></tr></thead><tbody>${rows}</tbody></table>`
-      : '<p class="muted">참가한 정기대회가 없습니다.</p>'}
-    <h3>정기훈련 출석 ${tr.dates.length}회${D.demo ? " (예시)" : ""}</h3>
-    <div class="qbar">${tr.q.map((n, i) => `<div><b>${n}</b><span>${i + 1}분기</span></div>`).join("")}</div>
-    ${tr.dates.length ? `<div class="dates">${tr.dates.map((d) => `<span>${esc(ymdShort(d))}</span>`).join("")}</div>` : ""}
+    ${showRace ? raceHtml : ""}
+    ${showTrain ? trainHtml : ""}
   `;
   const dlg = $("#sheet");
   opener = from || null;

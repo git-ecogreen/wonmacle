@@ -214,24 +214,15 @@ a.chip { display: inline-flex; align-items: center; text-decoration: none; }
 .race-card[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
 .race-card[aria-pressed="true"] span { color: #fff; }
 .sec-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 18px; }
-.sec-row h2.sec { margin: 8px 0; flex: 1; min-width: 0; }  /* 긴 대회명은 제목 안에서 줄바꿈 */
+.sec-row h2.sec { margin: 8px 0; flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.sec-name { overflow: hidden; text-overflow: ellipsis; min-width: 0; }  /* 긴 대회명은 한 줄에서 … */
+.sec-n { flex: 0 0 auto; color: var(--ink-2); font-size: .95rem; }
 .sec-row .chip { min-height: 44px; flex: 0 0 auto; white-space: nowrap; }
 
 .race-card .dl { display: inline-block; margin-top: 6px; font-style: normal; font-weight: 800; font-size: .88rem; color: #fff; background: var(--red-ink); border-radius: 6px; padding: 1px 8px; }
 .race-card[aria-pressed="true"] .dl { background: #fff; color: var(--red-ink); }
 
 /* 공지 */
-.next {
-  display: flex; align-items: center; gap: 12px; margin-bottom: 14px; padding: 14px 16px; min-height: 60px;
-  background: var(--paper); border: 2px solid var(--ink); border-radius: var(--radius); color: var(--ink); text-decoration: none;
-}
-.next:hover { border-color: var(--navy); }
-.next .ev-type { flex: 0 0 auto; margin: 0; }
-.next-main { flex: 1; min-width: 0; }
-.next-main b { display: block; line-height: 1.35; }
-.next-main span { display: block; color: var(--ink-2); font-size: .92rem; }
-.next-d { flex: 0 0 auto; font-family: "Black Han Sans", sans-serif; font-size: 1.9rem; line-height: 1; color: var(--navy); }
-.next-d.today { color: var(--red); }
 .notices { display: flex; flex-direction: column; gap: 12px; }
 .notice { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
 .notice.pin { border-color: var(--navy); box-shadow: inset 4px 0 0 var(--red); }
@@ -289,6 +280,10 @@ dialog::backdrop { background: rgba(20,24,56,.45); }
 .dates { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .dates span { font-size: .84rem; border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .muted { color: var(--ink-3); }
+.sheet-body h3 small { font-weight: 600; font-size: .9rem; }
+.q-head { font-size: .95rem; margin: 16px 0 6px; color: var(--navy); }
+.att { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+.att li { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: .95rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .foot { max-width: 880px; margin: 0 auto; padding: 8px 16px 20px; color: var(--ink-3); font-size: .9rem; text-align: center; }
 
