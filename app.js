@@ -396,7 +396,10 @@ document.addEventListener("click", (ev) => {
   else if (t.dataset.race !== undefined) {
     const r = t.dataset.race;
     state.race = r && r !== state.race ? r : null; // 같은 대회를 다시 누르면 전체로
+    const left = $(".race-row")?.scrollLeft || 0; // 다시 그려도 대회 카드 줄이 맨 앞으로 돌아가지 않게
     render(false, r ? `.race-card[data-race="${CSS.escape(r)}"]` : ".race-card");
+    const row = $(".race-row");
+    if (row) row.scrollLeft = left;
     toListTop();
   }
 });
