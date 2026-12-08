@@ -108,7 +108,7 @@ function linkify(text) {
 }
 function viewNotice() {
   const list = [...(D.notices || [])].sort((a, b) => (b.pin - a.pin) || (b.date || "").localeCompare(a.date || ""));
-  if (!list.length) return header("공지") + empty("등록된 공지가 없습니다.", "엑셀 '공지' 시트에 적으면 여기에 나옵니다.");
+  if (!list.length) return header("공지") + empty("등록된 공지가 없습니다.", "");
   return header("공지", "훈련방 공지를 모아 봅니다") +
     `<div class="notices">${list.map((n) => `<article class="notice${n.pin ? " pin" : ""}">
       <div class="n-head">${n.pin ? `<span class="n-pin">${ICON.pin}중요</span>` : ""}${n.date ? `<time datetime="${esc(n.date)}">${esc(md(n.date))}</time>` : ""}</div>
