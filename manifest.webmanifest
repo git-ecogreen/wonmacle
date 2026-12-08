@@ -1,0 +1,16 @@
+{
+  "name": "원마클 훈련방",
+  "short_name": "원마클",
+  "description": "원광고 동문 마라톤클럽 공지·일정·대회·훈련·회원",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#2E3792",
+  "theme_color": "#2E3792",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
