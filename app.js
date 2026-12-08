@@ -337,7 +337,7 @@ function render(focusMain, refocus) {
   const tab = current();
   for (const a of document.querySelectorAll("#tabs a")) a.setAttribute("aria-current", a.dataset.tab === tab ? "page" : "false");
   $("#main").innerHTML = (D.demo && tab !== "training" ? '<p class="demo">미리보기용 <b>예시</b> 데이터(훈련 출석·대회 기록·공지)가 들어 있습니다.</p>' : "") + VIEWS[tab]();
-  document.title = `원마클 훈련방 | ${TABS.find((t) => t[0] === tab)[1]}`;
+  document.title = "원마클";
   for (const c of document.querySelectorAll('.chips [aria-pressed="true"]')) c.scrollIntoView({ block: "nearest", inline: "center" });
   const el = refocus && $(refocus);
   if (el) el.focus({ preventScroll: true });

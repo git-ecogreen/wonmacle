@@ -1,5 +1,5 @@
 {
-  "name": "원마클 훈련방",
+  "name": "원마클",
   "short_name": "원마클",
   "description": "원광고 동문 마라톤클럽 공지·일정·대회·훈련·회원",
   "lang": "ko",
@@ -9,8 +9,8 @@
   "background_color": "#000000",
   "theme_color": "#2E3792",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "icon-192.png?v=2", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
