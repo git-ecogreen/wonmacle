@@ -476,6 +476,21 @@ async function loadYear(y) {
   render();
 }
 
+// 휴대폰·카톡 브라우저가 예전 화면을 붙들고 있으면, 새 버전을 받아 한 번만 다시 연다
+async function checkUpdate() {
+  try {
+    const mine = (document.querySelector('script[src*="app.js"]')?.src.match(/v=(\w+)/) || [])[1];
+    const html = await (await fetch(location.pathname + "?_=" + Date.now(), { cache: "no-store" })).text();
+    const live = (html.match(/app\.js\?v=(\w+)/) || [])[1];
+    if (!mine || !live || mine === live || sessionStorage.getItem("upd") === live) return;
+    sessionStorage.setItem("upd", live); // 다시 열어도 같으면 또 열지 않음(무한 새로고침 방지)
+    await fetch(location.pathname, { cache: "reload" }); // 저장해 둔 첫 화면도 새것으로 바꿔 둔다
+    location.reload();
+  } catch (e) { /* 인터넷이 끊기면 지금 화면 그대로 */ }
+}
+addEventListener("pageshow", checkUpdate);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkUpdate(); }); // 홈 화면 앱을 다시 켰을 때
+
 (async function init() {
   setupTabs();
   const sel = $("#year");
