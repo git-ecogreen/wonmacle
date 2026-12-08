@@ -255,7 +255,7 @@ function viewTraining() {
   const chips = qs.map((q) => `<button class="chip" type="button" data-q="${q}" aria-pressed="${q === state.q}">${q}분기</button>`).join("");
   const total = sess.filter((s) => s.q === state.q).length;
   const people = D.members.map((m) => ({ m, n: attendIn(m.name, state.q) })).filter((x) => x.n > 0)
-    .sort((a, b) => b.n - a.n || a.m.name.localeCompare(b.m.name, "ko"));
+    .sort((a, b) => byGen(a.m, b.m));
   const sum = people.reduce((a, x) => a + x.n, 0);
   return header("정기훈련 참가현황", "분기마다 한 번이라도 참석한 회원입니다") +
     (D.demo ? `<p class="demo">지금 보이는 출석은 화면 확인용 <b>예시</b>입니다. 실제 출석부 기록이 아닙니다.</p>` : "") +
