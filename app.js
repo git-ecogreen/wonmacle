@@ -119,8 +119,8 @@ function viewNotice() {
 
 /* ---------- 화면: 일정 ---------- */
 function viewSchedule() {
-  const items = D.schedule;
-  if (!items.length) return header("월별 일정") + empty("등록된 일정이 없습니다.", "엑셀 '일정' 시트에 입력하면 여기에 나옵니다.");
+  const items = D.schedule.filter((x) => x.date >= TODAY); // 지난 일정은 보여주지 않음
+  if (!items.length) return header("월별 일정") + empty("다가오는 일정이 없습니다.", "");
   const months = [...new Set(items.map((x) => x.date.slice(0, 7)))].sort();
   if (!state.month || !months.includes(state.month)) {
     const cur = TODAY.slice(0, 7);
@@ -145,7 +145,7 @@ function viewSchedule() {
   }).join("");
   const list = items.filter((x) => x.date.startsWith(state.month)).map((x) => {
     const d = toDate(x.date);
-    const cls = [x.date < TODAY ? "past" : "", x.date === TODAY ? "is-today" : ""].filter(Boolean).join(" ");
+    const cls = x.date === TODAY ? "is-today" : "";
     return `<li class="${cls}">
       <div class="day${d.getDay() === 0 ? " sun" : ""}"><b>${d.getDate()}</b><span>${WD[d.getDay()]}요일</span></div>
       <div><span class="ev-type ${typeClass(x.type)}">${esc(x.type)}</span>
