@@ -139,6 +139,12 @@ h2.sec { font-size: 1.08rem; margin: 26px 0 10px; }
 .stick .race-row { margin-bottom: 0; }
 .stick h2.sec { margin: 12px 0 8px; }
 .stick .sec-row { margin-top: 8px; }
+.stick .bib { margin: 6px 0 14px; }
+.stick .stats { margin-bottom: 10px; }
+.stick .race-where { margin: -4px 0 8px; }
+.stick .page-sub:last-child { margin-bottom: 8px; }
+/* 화면 높이가 낮으면(가로로 눕힌 폰 등) 고정 영역이 목록을 가리므로 고정하지 않음 */
+@media (max-height: 600px) { .stick { position: static; box-shadow: none; } }
 
 /* 칩 줄 (월·분기 선택) */
 .chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 10px; margin: 0 -2px 8px; scrollbar-width: none; }

@@ -124,7 +124,7 @@ function bodyHtml(text) {
 function viewNotice() {
   const list = [...(D.notices || [])].sort((a, b) => (b.pin - a.pin) || (b.date || "").localeCompare(a.date || ""));
   if (!list.length) return header("공지") + empty("등록된 공지가 없습니다.", "");
-  return header("공지", "훈련방 공지를 모아 봅니다") +
+  return `${PIN}<div class="stick">${header("공지", "훈련방 공지를 모아 봅니다")}</div>` +
     `<div class="notices">${list.map((n) => `<article class="notice${n.pin ? " pin" : ""}">
       <div class="n-head">${n.pin ? `<span class="n-pin">${ICON.pin}중요</span>` : ""}${n.date ? `<time datetime="${esc(n.date)}">${esc(md(n.date))}</time>` : ""}</div>
       <h2>${esc(n.title)}</h2>
@@ -169,8 +169,8 @@ function viewSchedule() {
         ${x.memo ? `<span class="ev-memo">${esc(x.memo)}</span>` : ""}</div>
     </li>`;
   }).join("");
-  return header("월별 일정", "정기대회, 정기훈련, 월례회의 등 단체 일정") + bib +
-    `${PIN}<div class="stick"><div class="chips" role="group" aria-label="월 선택">${chips}</div></div><ul class="agenda">${list}</ul>`;
+  return `${PIN}<div class="stick">${header("월별 일정", "정기대회, 정기훈련, 월례회의 등 단체 일정")}${bib}` +
+    `<div class="chips" role="group" aria-label="월 선택">${chips}</div></div><ul class="agenda">${list}</ul>`;
 }
 
 /* ---------- 화면: 회원명부 ---------- */
@@ -187,8 +187,7 @@ function memberList() {
 }
 function viewMembers() {
   const n = memberMatches().length;
-  return header("회원명부", "이름을 누르면 자세한 내용을 볼 수 있습니다") +
-    `${PIN}<div class="stick"><div class="toolbar"><input class="search" id="q" type="search" placeholder="이름·기수·전화번호 찾기" value="${esc(state.query)}" aria-label="회원 찾기" autocomplete="off">
+  return `${PIN}<div class="stick">${header("회원명부", "이름을 누르면 자세한 내용을 볼 수 있습니다")}<div class="toolbar"><input class="search" id="q" type="search" placeholder="이름·기수·전화번호 찾기" value="${esc(state.query)}" aria-label="회원 찾기" autocomplete="off">
      <span class="count" id="mcount">${n}명</span></div></div><div id="mlist">${memberList()}</div>`;
 }
 // 입력칸은 그대로 두고 목록만 바꾼다(한글 조합이 끊기지 않게)
@@ -214,8 +213,7 @@ function viewRaces() {
       <span>${r.date ? esc(ymdShort(r.date)) : "날짜 미정"} / ${n}명 ${done ? "참가" : "신청"}</span>
       ${dl === null ? "" : `<em class="dl">${dl === 0 ? "오늘 신청 마감" : `신청 마감 D-${dl}`}<span class="sr"> (${esc(md(r.deadline))})</span></em>`}</button>`;
   }).join("");
-  const top = (sec) => header("대회참가현황", "대회를 누르면 그 대회 참가자만, 이름을 누르면 대회 기록을 볼 수 있습니다") +
-    `${PIN}<div class="stick">${cards ? `<div class="race-row" role="group" aria-label="대회 선택">${cards}</div>` : ""}${sec}</div>`;
+  const top = (sec) => `${PIN}<div class="stick">${header("대회참가현황", "대회를 누르면 그 대회 참가자만, 이름을 누르면 대회 기록을 볼 수 있습니다")}${cards ? `<div class="race-row" role="group" aria-label="대회 선택">${cards}</div>` : ""}${sec}</div>`;
 
   if (state.race) {
     const r = races.find((x) => x.name === state.race);
@@ -224,8 +222,8 @@ function viewRaces() {
       .sort((a, b) => byGen(IDX.member.get(a.name), IDX.member.get(b.name)));
     const byName = new Map(list.map((e) => [e.name, e]));
     return top(`<div class="sec-row"><h2 class="sec" title="${esc(r.name)}"><span class="sec-name">${esc(r.name)}</span> <span class="sec-n">${list.length}명 ${done ? "참가" : "신청"}</span></h2>
-        <button type="button" class="chip" data-race="">전체 보기</button></div>`) +
-      `<p class="page-sub">${[r.date ? md(r.date) : "", r.place].filter(Boolean).map(esc).join(" / ")}</p>` +
+        <button type="button" class="chip" data-race="">전체 보기</button></div>
+      <p class="page-sub race-where">${[r.date ? md(r.date) : "", r.place].filter(Boolean).map(esc).join(" / ")}</p>`) +
       (list.length
         ? peopleList(list.map((e) => IDX.member.get(e.name)), (m) => {
           const e = byName.get(m.name);
@@ -261,14 +259,14 @@ function viewTraining() {
   const people = D.members.map((m) => ({ m, n: attendIn(m.name, state.q) })).filter((x) => x.n > 0)
     .sort((a, b) => byGen(a.m, b.m));
   const sum = people.reduce((a, x) => a + x.n, 0);
-  return header("정기훈련 참가현황", "분기마다 한 번이라도 참석한 회원입니다") +
-    (D.demo ? `<p class="demo">지금 보이는 출석은 화면 확인용 <b>예시</b>입니다. 실제 출석부 기록이 아닙니다.</p>` : "") +
-    `${PIN}<div class="stick"><div class="chips" role="group" aria-label="분기 선택">${chips}</div></div>
+  return (D.demo ? `<p class="demo">지금 보이는 출석은 화면 확인용 <b>예시</b>입니다. 실제 출석부 기록이 아닙니다.</p>` : "") +
+    `${PIN}<div class="stick">${header("정기훈련 참가현황", "분기마다 한 번이라도 참석한 회원입니다")}
+    <div class="chips" role="group" aria-label="분기 선택">${chips}</div>
     <div class="stats">
       <div class="stat"><b>${people.length}명</b><span>참석 회원</span></div>
       <div class="stat"><b>${total}회</b><span>훈련 일정</span></div>
       <div class="stat"><b>${people.length ? (sum / Math.max(1, total)).toFixed(1) : 0}명</b><span>회당 평균</span></div>
-    </div>` +
+    </div></div>` +
     (people.length
       ? peopleList(people.map((x) => x.m), (m) => badge(`${attendIn(m.name, state.q)}회`, "출석"))
       : empty(`${state.q}분기 출석 기록이 없습니다.`, "출석부 시트에 O를 입력하면 나옵니다."));
