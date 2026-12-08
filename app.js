@@ -398,8 +398,19 @@ document.addEventListener("click", (ev) => {
     state.race = r && r !== state.race ? r : null; // 같은 대회를 다시 누르면 전체로
     const left = $(".race-row")?.scrollLeft || 0; // 다시 그려도 대회 카드 줄이 맨 앞으로 돌아가지 않게
     render(false, r ? `.race-card[data-race="${CSS.escape(r)}"]` : ".race-card");
-    const row = $(".race-row");
-    if (row) row.scrollLeft = left;
+    const keep = () => {
+      const row = $(".race-row");
+      if (!row) return;
+      row.scrollLeft = left;
+      // 그래도 누른 카드가 화면 밖이면 그 카드가 보이게 (휴대폰 브라우저마다 그리는 시점이 달라서)
+      const c = row.querySelector('[aria-pressed="true"]');
+      if (!c) return;
+      const a = row.getBoundingClientRect(), b = c.getBoundingClientRect();
+      if (b.left < a.left || b.right > a.right) row.scrollLeft += b.left - a.left - (a.width - b.width) / 2;
+    };
+    keep();
+    requestAnimationFrame(keep);
+    setTimeout(keep, 120);
     toListTop();
   }
 });
