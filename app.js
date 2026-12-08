@@ -106,6 +106,21 @@ function linkify(text) {
   return String(text || "").split(/(https?:\/\/[^\s<>"']+)/).map((part, i) =>
     i % 2 ? `<a href="${esc(part)}" target="_blank" rel="noopener noreferrer">${esc(part)}</a>` : esc(part)).join("");
 }
+// 글머리: 기호 한 글자(뒤 띄어쓰기 없어도 됨) 또는 "1." "가." "①" (뒤에 띄어쓰기)
+const BULLET = /^((?:[-·•∙※▣□■◆◇○●▶►▷>*✔✓]\s*)|(?:(?:\d{1,2}|[가-하])[.)]|[①-⑳])\s+)(.*)$/;
+function bodyHtml(text) {
+  return String(text).split(/\r?\n/).map((line) => {
+    const lead = line.match(/^[ \t\u3000]*/)[0];
+    const ind = [...lead].reduce((n, c) => n + (c === "\t" || c === "\u3000" ? 2 : 1), 0); // 앞 칸 띄운 만큼 들여쓰기
+    const rest = line.slice(lead.length).trimEnd();
+    if (!rest) return '<div class="ln gap"></div>';
+    const style = ind ? ` style="padding-left:${ind * 0.5}em"` : "";
+    const m = rest.match(BULLET);
+    return m && m[2]
+      ? `<div class="ln hang"${style}><span class="mk">${esc(m[1].trim())}</span><span class="tx">${linkify(m[2])}</span></div>`
+      : `<div class="ln"${style}>${linkify(rest)}</div>`;
+  }).join("");
+}
 function viewNotice() {
   const list = [...(D.notices || [])].sort((a, b) => (b.pin - a.pin) || (b.date || "").localeCompare(a.date || ""));
   if (!list.length) return header("공지") + empty("등록된 공지가 없습니다.", "");
@@ -113,7 +128,7 @@ function viewNotice() {
     `<div class="notices">${list.map((n) => `<article class="notice${n.pin ? " pin" : ""}">
       <div class="n-head">${n.pin ? `<span class="n-pin">${ICON.pin}중요</span>` : ""}${n.date ? `<time datetime="${esc(n.date)}">${esc(md(n.date))}</time>` : ""}</div>
       <h2>${esc(n.title)}</h2>
-      ${n.body ? `<p class="n-body">${linkify(n.body)}</p>` : ""}
+      ${n.body ? `<div class="n-body">${bodyHtml(n.body)}</div>` : ""}
     </article>`).join("")}</div>`;
 }
 
@@ -155,7 +170,7 @@ function viewSchedule() {
     </li>`;
   }).join("");
   return header("월별 일정", "정기대회, 정기훈련, 월례회의 등 단체 일정") + bib +
-    `<div class="chips" role="group" aria-label="월 선택">${chips}</div><ul class="agenda">${list}</ul>`;
+    `${PIN}<div class="stick"><div class="chips" role="group" aria-label="월 선택">${chips}</div></div><ul class="agenda">${list}</ul>`;
 }
 
 /* ---------- 화면: 회원명부 ---------- */
@@ -173,8 +188,8 @@ function memberList() {
 function viewMembers() {
   const n = memberMatches().length;
   return header("회원명부", "이름을 누르면 자세한 내용을 볼 수 있습니다") +
-    `<div class="toolbar"><input class="search" id="q" type="search" placeholder="이름·기수·전화번호 찾기" value="${esc(state.query)}" aria-label="회원 찾기" autocomplete="off">
-     <span class="count" id="mcount">${n}명</span></div><div id="mlist">${memberList()}</div>`;
+    `${PIN}<div class="stick"><div class="toolbar"><input class="search" id="q" type="search" placeholder="이름·기수·전화번호 찾기" value="${esc(state.query)}" aria-label="회원 찾기" autocomplete="off">
+     <span class="count" id="mcount">${n}명</span></div></div><div id="mlist">${memberList()}</div>`;
 }
 // 입력칸은 그대로 두고 목록만 바꾼다(한글 조합이 끊기지 않게)
 function updateMembers() {
@@ -199,8 +214,8 @@ function viewRaces() {
       <span>${r.date ? esc(ymdShort(r.date)) : "날짜 미정"} / ${n}명 ${done ? "참가" : "신청"}</span>
       ${dl === null ? "" : `<em class="dl">${dl === 0 ? "오늘 신청 마감" : `신청 마감 D-${dl}`}<span class="sr"> (${esc(md(r.deadline))})</span></em>`}</button>`;
   }).join("");
-  const top = header("대회참가현황", "대회를 누르면 그 대회 참가자만, 이름을 누르면 대회 기록을 볼 수 있습니다") +
-    (cards ? `<div class="race-row" role="group" aria-label="대회 선택">${cards}</div>` : "");
+  const top = (sec) => header("대회참가현황", "대회를 누르면 그 대회 참가자만, 이름을 누르면 대회 기록을 볼 수 있습니다") +
+    `${PIN}<div class="stick">${cards ? `<div class="race-row" role="group" aria-label="대회 선택">${cards}</div>` : ""}${sec}</div>`;
 
   if (state.race) {
     const r = races.find((x) => x.name === state.race);
@@ -208,10 +223,9 @@ function viewRaces() {
     const list = D.entries.filter((e) => e.race === r.name && joined(e) && IDX.member.has(e.name))
       .sort((a, b) => byGen(IDX.member.get(a.name), IDX.member.get(b.name)));
     const byName = new Map(list.map((e) => [e.name, e]));
-    return top +
-      `<div class="sec-row"><h2 class="sec" title="${esc(r.name)}"><span class="sec-name">${esc(r.name)}</span> <span class="sec-n">${list.length}명 ${done ? "참가" : "신청"}</span></h2>
-        <button type="button" class="chip" data-race="">전체 보기</button></div>
-      <p class="page-sub">${[r.date ? md(r.date) : "", r.place].filter(Boolean).map(esc).join(" / ")}</p>` +
+    return top(`<div class="sec-row"><h2 class="sec" title="${esc(r.name)}"><span class="sec-name">${esc(r.name)}</span> <span class="sec-n">${list.length}명 ${done ? "참가" : "신청"}</span></h2>
+        <button type="button" class="chip" data-race="">전체 보기</button></div>`) +
+      `<p class="page-sub">${[r.date ? md(r.date) : "", r.place].filter(Boolean).map(esc).join(" / ")}</p>` +
       (list.length
         ? peopleList(list.map((e) => IDX.member.get(e.name)), (m) => {
           const e = byName.get(m.name);
@@ -226,8 +240,7 @@ function viewRaces() {
     .filter((x) => x.n)
     .sort((a, b) => byGen(a.m, b.m));
   const count = new Map(people.map((x) => [x.m.name, x.n]));
-  return top +
-    `<h2 class="sec">참가 회원 ${people.length}명</h2>` +
+  return top(`<h2 class="sec">참가 회원 ${people.length}명</h2>`) +
     (people.length
       ? peopleList(people.map((x) => x.m), (m) => badge(`${count.get(m.name)}회`, "대회"))
       : empty("아직 참가한 회원이 없습니다.", "참가신청 시트에 입력하면 나옵니다."));
@@ -250,7 +263,7 @@ function viewTraining() {
   const sum = people.reduce((a, x) => a + x.n, 0);
   return header("정기훈련 참가현황", "분기마다 한 번이라도 참석한 회원입니다") +
     (D.demo ? `<p class="demo">지금 보이는 출석은 화면 확인용 <b>예시</b>입니다. 실제 출석부 기록이 아닙니다.</p>` : "") +
-    `<div class="chips" role="group" aria-label="분기 선택">${chips}</div>
+    `${PIN}<div class="stick"><div class="chips" role="group" aria-label="분기 선택">${chips}</div></div>
     <div class="stats">
       <div class="stat"><b>${people.length}명</b><span>참석 회원</span></div>
       <div class="stat"><b>${total}회</b><span>훈련 일정</span></div>
@@ -344,7 +357,18 @@ function render(focusMain, refocus) {
   else if (focusMain) $("#main").focus({ preventScroll: true });
 }
 
+const PIN = '<div class="stick-at" aria-hidden="true"></div>'; // 고정 영역의 원래 자리
+function toListTop() {
+  const at = $(".stick-at");
+  if (!at) return;
+  const y = at.getBoundingClientRect().top + scrollY - $(".top").offsetHeight;
+  if (scrollY > y) scrollTo(0, y);
+}
+function setTopH() { document.documentElement.style.setProperty("--top-h", `${$(".top").offsetHeight}px`); }
+
 function setupTabs() {
+  setTopH();
+  addEventListener("resize", setTopH);
   $("#tabs").innerHTML = TABS.map(([k, label]) => `<a href="#${k}" data-tab="${k}">${ICON[k]}<span>${label}</span></a>`).join("");
   addEventListener("hashchange", () => { scrollTo(0, 0); render(true); });
 }
@@ -361,13 +385,13 @@ document.addEventListener("click", (ev) => {
     $("#att-list").innerHTML = attList(+t.dataset.sq);
   }
   else if (t.dataset.close !== undefined) closeSheet();
-  else if (t.dataset.month) { state.month = t.dataset.month; render(false, `[data-month="${CSS.escape(state.month)}"]`); }
-  else if (t.dataset.q) { state.q = +t.dataset.q; render(false, `[data-q="${state.q}"]`); }
+  else if (t.dataset.month) { state.month = t.dataset.month; render(false, `[data-month="${CSS.escape(state.month)}"]`); toListTop(); }
+  else if (t.dataset.q) { state.q = +t.dataset.q; render(false, `[data-q="${state.q}"]`); toListTop(); }
   else if (t.dataset.race !== undefined) {
     const r = t.dataset.race;
     state.race = r && r !== state.race ? r : null; // 같은 대회를 다시 누르면 전체로
     render(false, r ? `.race-card[data-race="${CSS.escape(r)}"]` : ".race-card");
-    if (state.race) { const h = $(".sec-row"); if (h) h.scrollIntoView({ block: "nearest" }); }
+    toListTop();
   }
 });
 document.addEventListener("input", (ev) => {
