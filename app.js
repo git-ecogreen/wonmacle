@@ -406,16 +406,15 @@ function openPerson(name, from) {
       <dt>연락처</dt><dd>${t ? `<a href="tel:${esc(t)}">${esc(m.phone)}</a>` : "-"}</dd>
       <dt>생년월일</dt><dd>${esc(birth)}</dd>
     </dl>
-    ${showRace ? raceHtml : ""}
-    ${showTrain ? trainHtml : ""}
-  `;
+    <div class="sheet-scroll">${showRace ? raceHtml : ""}${showTrain ? trainHtml : ""}</div>
+  `; // 이름·연락처는 고정, 참가 현황만 스크롤
   const dlg = $("#sheet");
   opener = from || null;
   if (!dlg.open) {
     if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", ""); // 구형 iOS
     history.pushState({ sheet: 1 }, ""); // 폰 '뒤로' 버튼으로 시트만 닫히게
   }
-  $("#sheet-body").scrollTop = 0;
+  $("#sheet-body .sheet-scroll").scrollTop = 0;
 }
 function closeSheet() {
   const dlg = $("#sheet");
