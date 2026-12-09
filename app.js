@@ -393,8 +393,7 @@ function openPerson(name, from) {
   const trainHtml = `<h3>정기훈련 출석 ${tr.dates.length}회${D.demo ? " (예시)" : ""}${tab === "training" && past ? ` <small class="muted">/ 지금까지 훈련 ${past}회</small>` : ""}</h3>
     ${tab === "training"
       ? `<div class="qbar q5" role="group" aria-label="출석일 보기">${[tr.dates.length, ...tr.q].map((n, i) =>
-          `<button type="button" data-sq="${i}" aria-pressed="${i === 0}"><b>${n}</b><span>${i ? `${i}분기` : "전체"}</span></button>`).join("")}</div>
-        <div id="att-list">${attList(0)}</div>`
+          `<button type="button" data-sq="${i}" aria-pressed="${i === 0}"><b>${n}</b><span>${i ? `${i}분기` : "전체"}</span></button>`).join("")}</div>`
       : `<div class="qbar">${tr.q.map((n, i) => `<div><b>${n}</b><span>${i + 1}분기</span></div>`).join("")}</div>`}`; // 회원 탭: 분기별 횟수만(날짜 없음)
   $("#sheet-body").innerHTML = `
     <div class="grip" aria-hidden="true"></div>
@@ -409,7 +408,7 @@ function openPerson(name, from) {
       ? `<div class="sheet-fix">${raceTop}</div><div class="sheet-scroll">${raceList}</div><div class="sheet-foot">${trainHtml}</div>`
       : showRace // 대회 탭: 제목·최고기록은 고정, 날짜·대회·기록 표만 스크롤
         ? `<div class="sheet-fix">${raceTop}${pbHtml}</div><div class="sheet-scroll">${raceList}</div>`
-        : `<div class="sheet-scroll">${trainHtml}</div>`}
+        : /* 훈련 탭: 출석 날짜만 스크롤 */ `<div class="sheet-fix">${trainHtml}</div><div class="sheet-scroll" id="att-list">${attList(0)}</div>`}
   `; // 이름·연락처는 고정, 참가 현황만 스크롤
   const dlg = $("#sheet");
   opener = from || null;
@@ -508,6 +507,7 @@ document.addEventListener("click", (ev) => {
   else if (t.dataset.sq !== undefined) { // 훈련 상세: 전체/분기 출석일
     for (const b of document.querySelectorAll("[data-sq]")) b.setAttribute("aria-pressed", String(b === t));
     $("#att-list").innerHTML = attList(+t.dataset.sq);
+    $("#att-list").scrollTop = 0;
   }
   else if (t.dataset.close !== undefined) closeSheet();
   else if (t.dataset.month) { state.month = t.dataset.month; render(false, `[data-month="${CSS.escape(state.month)}"]`); toListTop(); }
