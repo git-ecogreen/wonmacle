@@ -386,11 +386,11 @@ function openPerson(name, from) {
   const showRace = tab !== "training", showTrain = tab !== "races";
   const past = D.training.sessions.filter((s) => s.date <= TODAY).length;
   sheetDates = tr.dates;
-  const raceTop = `<h3>대회 참가 ${list.filter(joined).length}회</h3>
-    ${pbs.length ? `<div class="pb">${pbs.map((e) => `<div><span>${esc(e.event)} 최고기록</span><b>${esc(e.record)}</b></div>`).join("")}</div>` : ""}`;
+  const pbHtml = pbs.length ? `<div class="pb">${pbs.map((e) => `<div><span>${esc(e.event)} 최고기록</span><b>${esc(e.record)}</b></div>`).join("")}</div>` : "";
+  const raceTop = `<h3>대회 참가 ${list.filter(joined).length}회</h3>`;
   const raceList = rows ? `<table class="rec"><thead><tr><th>날짜</th><th>대회</th><th>기록</th></tr></thead><tbody>${rows}</tbody></table>`
       : '<p class="muted">참가한 정기대회가 없습니다.</p>';
-  const raceHtml = raceTop + raceList;
+  const raceHtml = raceTop + pbHtml + raceList; // 회원 탭에서는 최고기록을 빼고 raceTop + raceList만
   const trainHtml = `<h3>정기훈련 출석 ${tr.dates.length}회${D.demo ? " (예시)" : ""}${tab === "training" && past ? ` <small class="muted">/ 지금까지 훈련 ${past}회</small>` : ""}</h3>
     ${tab === "training"
       ? `<div class="qbar q5" role="group" aria-label="출석일 보기">${[tr.dates.length, ...tr.q].map((n, i) =>
