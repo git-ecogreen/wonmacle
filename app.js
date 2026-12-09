@@ -16,6 +16,7 @@ const genTxt = (g) => (g === null || g === undefined || g === "" ? "" : `${g}기
 const tel = (p) => String(p || "").replace(/[^0-9+]/g, "");
 
 const ICON = {
+  home: '<svg viewBox="0 0 24 24"><path d="M3.5 11L12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5M10 20v-5.5h4V20"/></svg>',
   notice: '<svg viewBox="0 0 24 24"><path d="M4 10v4a1 1 0 0 0 1 1h2l6 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12"/></svg>',
   schedule: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
   members: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M15.5 5.3a3.3 3.3 0 0 1 0 6.4M18 14.8c2 .7 3.2 2.4 3.5 5.2"/></svg>',
@@ -24,8 +25,8 @@ const ICON = {
   phone: '<svg viewBox="0 0 24 24"><path d="M5 3.5h3.5l1.8 4.5-2.3 1.4a11 11 0 0 0 6.6 6.6l1.4-2.3 4.5 1.8V19a2 2 0 0 1-2 2A16.5 16.5 0 0 1 3 5.5a2 2 0 0 1 2-2z"/></svg>',
   pin: '<svg viewBox="0 0 24 24"><path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8"/></svg>',
 };
-// 자주 보는 순서: 공지 → 일정 → 대회 → 훈련 → 회원(찾을 때만)
-const TABS = [["notice", "공지"], ["schedule", "일정"], ["races", "대회"], ["training", "훈련"], ["members", "회원"]];
+// 자주 보는 순서: 홈 → 공지 → 일정 → 대회 → 훈련 → 회원(찾을 때만)
+const TABS = [["home", "홈"], ["notice", "공지"], ["schedule", "일정"], ["races", "대회"], ["training", "훈련"], ["members", "회원"]];
 
 let D = null;          // 현재 연도 데이터
 let IDX = null;        // 계산해 둔 색인
@@ -140,6 +141,40 @@ function viewNotice() {
       <h2>${esc(n.title)}</h2>
       ${n.body ? `<div class="n-body">${bodyHtml(n.body)}</div>` : ""}
     </article>`).join("")}</div>`;
+}
+
+/* ---------- 화면: 홈(대문) ---------- */
+// 열자마자 "다음에 뭐가 있나": 다음 대회 D-day · 일요훈련 · 새 공지 · 바로가기
+function viewHome() {
+  const race = D.races.filter((r) => r.date && r.date >= TODAY).sort((a, b) => a.date.localeCompare(b.date))[0];
+  const train = D.schedule.find((x) => x.type === "정기훈련" && x.date >= TODAY);
+  const notes = [...(D.notices || [])].sort((a, b) => (b.pin - a.pin) || (b.date || "").localeCompare(a.date || "")).slice(0, 2);
+  const n = race ? dday(race.date) : null;
+  const hero = race
+    ? `<a class="h-race" href="#races" data-pick="${esc(race.name)}">
+        <span class="h-label">다음 대회</span>
+        <span class="h-row"><span class="h-name">${esc(race.name)}</span>
+          <span class="h-dday${n === 0 ? " today" : ""}">${n === 0 ? "오늘" : `<span aria-hidden="true">D-${n}</span><span class="sr">${n}일 남음</span>`}</span></span>
+        <span class="h-sub">${esc(md(race.date))}${race.place ? " · " + esc(race.place) : ""}</span>
+      </a>`
+    : `<div class="h-race"><span class="h-label">다음 대회</span><span class="h-name">예정된 대회가 없습니다</span></div>`;
+  const tn = train ? dday(train.date) : null;
+  const trainCard = train
+    ? `<a class="h-card" href="#schedule">
+        <span class="h-ico" aria-hidden="true">${ICON.training}</span>
+        <span class="h-txt"><b>${tn <= 6 ? "이번 주 일요훈련" : "다음 일요훈련"}</b>
+          <span>${esc(md(train.date))}${train.time ? " " + esc(train.time) : ""}</span>
+          ${train.place ? `<span>${esc(train.place)}</span>` : ""}</span>
+      </a>`
+    : `<div class="h-card"><span class="h-ico" aria-hidden="true">${ICON.training}</span><span class="h-txt"><b>일요훈련</b><span>예정된 훈련이 없습니다</span></span></div>`;
+  const noteList = notes.length
+    ? `<ul class="h-notes">${notes.map((x) => `<li><a href="#notice">${x.pin ? '<span class="n-pin">중요</span>' : ""}<span class="h-nt">${esc(x.title)}</span>${x.date ? `<time datetime="${esc(x.date)}">${esc(ymdShort(x.date))}</time>` : ""}</a></li>`).join("")}</ul>`
+    : `<p class="h-none">등록된 공지가 없습니다.</p>`;
+  const go = TABS.filter(([k]) => !["home", "notice"].includes(k))
+    .map(([k, label]) => `<a href="#${k}">${ICON[k]}<span>${label}</span></a>`).join("");
+  return `<h1 class="sr">원마클 홈</h1>${hero}${trainCard}
+    <section class="h-sec" aria-labelledby="h-notice"><div class="h-head"><h2 id="h-notice">새 공지</h2><a href="#notice">전체 보기</a></div>${noteList}</section>
+    <nav class="h-go" aria-label="바로가기">${go}</nav>`;
 }
 
 /* ---------- 화면: 일정 ---------- */
@@ -346,10 +381,10 @@ function closeSheet() {
 }
 
 /* ---------- 라우팅·이벤트 ---------- */
-const VIEWS = { notice: viewNotice, schedule: viewSchedule, races: viewRaces, training: viewTraining, members: viewMembers };
+const VIEWS = { home: viewHome, notice: viewNotice, schedule: viewSchedule, races: viewRaces, training: viewTraining, members: viewMembers };
 function current() {
   const h = location.hash.slice(1);
-  return has(VIEWS, h) ? h : "notice"; // 예전 주소(#settle, #reports)는 공지로
+  return has(VIEWS, h) ? h : "home"; // 주소 없이 열거나 예전 주소(#settle, #reports)는 홈으로
 }
 // refocus: 다시 그린 뒤 포커스를 돌려줄 요소의 선택자(칩·대회 카드)
 function render(focusMain, refocus) {
@@ -406,6 +441,7 @@ function setupTabs() {
     const a = ev.target.closest('a[href^="#"]');
     if (!a || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
     ev.preventDefault();
+    if (a.dataset.pick) state.race = a.dataset.pick; // 홈의 다음 대회 → 그 대회 참가자 바로
     if (a.getAttribute("href") === location.hash) { scrollTo(0, 0); return; }
     if (history.state && history.state.tab) history.replaceState({ tab: 1 }, "", a.getAttribute("href"));
     else history.pushState({ tab: 1 }, "", a.getAttribute("href")); // 첫 칸으로 돌아와 있으면 다시 한 칸 쌓기
