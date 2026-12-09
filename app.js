@@ -174,7 +174,8 @@ function viewHome() {
     .map(([k, label]) => `<a href="#${k}">${ICON[k]}<span>${label}</span></a>`).join("");
   return `<h1 class="sr">원마클 홈</h1>${hero}${trainCard}
     <section class="h-sec" aria-labelledby="h-notice"><div class="h-head"><h2 id="h-notice">새 공지</h2><a href="#notice">전체 보기</a></div>${noteList}</section>
-    <nav class="h-go" aria-label="바로가기">${go}</nav>`;
+    <nav class="h-go" aria-label="바로가기">${go}</nav>
+    <div class="h-club"><img src="emblem.png" alt="" width="56" height="56"><span>원광고동문마라톤클럽</span></div>`;
 }
 
 /* ---------- 화면: 일정 ---------- */
