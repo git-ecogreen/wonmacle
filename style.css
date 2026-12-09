@@ -378,5 +378,9 @@ dialog::backdrop { background: rgba(20,24,56,.45); }
 .h-go { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .h-go a { display: flex; flex-direction: column; align-items: center; gap: 4px; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 12px 0 10px; color: var(--ink); text-decoration: none; font-weight: 600; font-size: .95rem; }
 .h-race:hover .h-name, .h-card:hover b, .h-notes a:hover .h-nt { text-decoration: underline; text-underline-offset: 3px; }
-.h-club { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 18px 0 4px; color: var(--navy); font-weight: 800; font-size: 1.05rem; letter-spacing: -.01em; }
-.h-club img { width: 56px; height: 56px; flex: none; }
+.h-club { display: none; }
+/* 홈: 내용이 짧아도 엠블럼은 화면 맨 밑(아래 메뉴 바로 위)에 */
+body.home { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+body.home main { flex: 1 0 auto; width: 100%; }
+body.home .h-club { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 0 16px 12px; color: var(--navy); font-weight: 800; font-size: 1.3rem; letter-spacing: -.01em; }
+.h-club img { width: 80px; height: 80px; flex: none; }

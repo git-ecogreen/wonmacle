@@ -174,8 +174,7 @@ function viewHome() {
     .map(([k, label]) => `<a href="#${k}">${ICON[k]}<span>${label}</span></a>`).join("");
   return `<h1 class="sr">원마클 홈</h1>${hero}${trainCard}
     <section class="h-sec" aria-labelledby="h-notice"><div class="h-head"><h2 id="h-notice">새 공지</h2><a href="#notice">전체 보기</a></div>${noteList}</section>
-    <nav class="h-go" aria-label="바로가기">${go}</nav>
-    <div class="h-club"><img src="emblem.png" alt="" width="56" height="56"><span>원광고동문마라톤클럽</span></div>`;
+    <nav class="h-go" aria-label="바로가기">${go}</nav>`;
 }
 
 /* ---------- 화면: 일정 ---------- */
@@ -395,6 +394,7 @@ function render(focusMain, refocus) {
   for (const a of document.querySelectorAll("#tabs a")) a.setAttribute("aria-current", a.dataset.tab === tab ? "page" : "false");
   $("#main").innerHTML = (D.demo && tab !== "training" ? '<p class="demo">미리보기용 <b>예시</b> 데이터(훈련 출석·대회 기록·공지)가 들어 있습니다.</p>' : "") + VIEWS[tab]();
   document.title = "원마클";
+  document.body.classList.toggle("home", tab === "home"); // 홈에서만 맨 밑에 엠블럼
   for (const c of document.querySelectorAll('.chips [aria-pressed="true"]')) c.scrollIntoView({ block: "nearest", inline: "center" });
   const el = refocus && $(refocus);
   if (el) el.focus({ preventScroll: true });
