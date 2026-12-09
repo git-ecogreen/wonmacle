@@ -386,10 +386,11 @@ function openPerson(name, from) {
   const showRace = tab !== "training", showTrain = tab !== "races";
   const past = D.training.sessions.filter((s) => s.date <= TODAY).length;
   sheetDates = tr.dates;
-  const raceHtml = `<h3>대회 참가 ${list.filter(joined).length}회</h3>
-    ${pbs.length ? `<div class="pb">${pbs.map((e) => `<div><span>${esc(e.event)} 최고기록</span><b>${esc(e.record)}</b></div>`).join("")}</div>` : ""}
-    ${rows ? `<table class="rec"><thead><tr><th>날짜</th><th>대회</th><th>기록</th></tr></thead><tbody>${rows}</tbody></table>`
-      : '<p class="muted">참가한 정기대회가 없습니다.</p>'}`;
+  const raceTop = `<h3>대회 참가 ${list.filter(joined).length}회</h3>
+    ${pbs.length ? `<div class="pb">${pbs.map((e) => `<div><span>${esc(e.event)} 최고기록</span><b>${esc(e.record)}</b></div>`).join("")}</div>` : ""}`;
+  const raceList = rows ? `<table class="rec"><thead><tr><th>날짜</th><th>대회</th><th>기록</th></tr></thead><tbody>${rows}</tbody></table>`
+      : '<p class="muted">참가한 정기대회가 없습니다.</p>';
+  const raceHtml = raceTop + raceList;
   const trainHtml = `<h3>정기훈련 출석 ${tr.dates.length}회${D.demo ? " (예시)" : ""}${tab === "training" && past ? ` <small class="muted">/ 지금까지 훈련 ${past}회</small>` : ""}</h3>
     ${tab === "training"
       ? `<div class="qbar q5" role="group" aria-label="출석일 보기">${[tr.dates.length, ...tr.q].map((n, i) =>
@@ -406,7 +407,9 @@ function openPerson(name, from) {
       <dt>연락처</dt><dd>${t ? `<a href="tel:${esc(t)}">${esc(m.phone)}</a>` : "-"}</dd>
       <dt>생년월일</dt><dd>${esc(birth)}</dd>
     </dl>
-    <div class="sheet-scroll">${showRace ? raceHtml : ""}${showTrain ? trainHtml : ""}</div>
+    ${showRace && showTrain // 회원 탭: 가운데 대회 기록(날짜·대회·기록)만 스크롤, 위 최고기록·아래 훈련 출석은 고정
+      ? `<div class="sheet-fix">${raceTop}</div><div class="sheet-scroll">${raceList}</div><div class="sheet-foot">${trainHtml}</div>`
+      : `<div class="sheet-scroll">${showRace ? raceHtml : ""}${showTrain ? trainHtml : ""}</div>`}
   `; // 이름·연락처는 고정, 참가 현황만 스크롤
   const dlg = $("#sheet");
   opener = from || null;
@@ -414,6 +417,8 @@ function openPerson(name, from) {
     if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", ""); // 구형 iOS
     history.pushState({ sheet: 1 }, ""); // 폰 '뒤로' 버튼으로 시트만 닫히게
   }
+  $("#sheet-body").classList.toggle("both", showRace && showTrain);
+  $("#sheet-body").scrollTop = 0;
   $("#sheet-body .sheet-scroll").scrollTop = 0;
 }
 function closeSheet() {
