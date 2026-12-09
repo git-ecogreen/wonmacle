@@ -395,8 +395,7 @@ function openPerson(name, from) {
       ? `<div class="qbar q5" role="group" aria-label="출석일 보기">${[tr.dates.length, ...tr.q].map((n, i) =>
           `<button type="button" data-sq="${i}" aria-pressed="${i === 0}"><b>${n}</b><span>${i ? `${i}분기` : "전체"}</span></button>`).join("")}</div>
         <div id="att-list">${attList(0)}</div>`
-      : `<div class="qbar">${tr.q.map((n, i) => `<div><b>${n}</b><span>${i + 1}분기</span></div>`).join("")}</div>
-        ${tr.dates.length ? `<div class="dates">${tr.dates.map((d) => `<span>${esc(ymdShort(d))}</span>`).join("")}</div>` : ""}`}`;
+      : `<div class="qbar">${tr.q.map((n, i) => `<div><b>${n}</b><span>${i + 1}분기</span></div>`).join("")}</div>`}`; // 회원 탭: 분기별 횟수만(날짜 없음)
   $("#sheet-body").innerHTML = `
     <div class="grip" aria-hidden="true"></div>
     <div class="sheet-head">${avatar(m)}
