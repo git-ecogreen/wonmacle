@@ -395,6 +395,7 @@ function render(focusMain, refocus) {
   $("#main").innerHTML = (D.demo && tab !== "training" ? '<p class="demo">미리보기용 <b>예시</b> 데이터(훈련 출석·대회 기록·공지)가 들어 있습니다.</p>' : "") + VIEWS[tab]();
   document.title = "원마클";
   document.body.classList.toggle("home", tab === "home"); // 홈에서만 맨 밑에 엠블럼
+  document.body.classList.toggle("notice-tab", tab === "notice"); // 공지 탭엔 갱신 문구 없음
   for (const c of document.querySelectorAll('.chips [aria-pressed="true"]')) c.scrollIntoView({ block: "nearest", inline: "center" });
   const el = refocus && $(refocus);
   if (el) el.focus({ preventScroll: true });

@@ -384,3 +384,4 @@ body.home { display: flex; flex-direction: column; min-height: 100vh; min-height
 body.home main { flex: 1 0 auto; width: 100%; }
 body.home .h-club { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 0 16px 12px; color: var(--navy); font-weight: 800; font-size: 1.3rem; letter-spacing: -.01em; }
 .h-club img { width: 56px; height: 56px; flex: none; }
+body.notice-tab .foot { display: none; }
