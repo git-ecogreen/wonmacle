@@ -276,6 +276,7 @@ dialog::backdrop { background: rgba(20,24,56,.45); }
 @keyframes up { from { transform: translateY(40px); opacity: 0; } }
 .sheet-body { padding: 10px 20px calc(24px + env(safe-area-inset-bottom)); height: 78vh; height: 78dvh; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; } /* 내용이 늘어도 크기 고정. 아주 작은 화면에서만 통째로 스크롤 */
 .sheet-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 -20px; padding: 0 20px; } /* 이름·연락처 아래 참가 현황만 스크롤 */
+.sheet-fix .pb { margin-bottom: 8px; }
 .sheet-fix, .sheet-foot { flex: none; } /* 회원 탭: 대회 제목·최고기록과 훈련 출석은 고정 */
 .sheet-body .sheet-scroll { min-height: 150px; } /* 대회 기록 칸이 너무 줄지 않게 */
 .sheet-foot .dates { max-height: 66px; overflow-y: auto; overscroll-behavior: contain; } /* 출석일이 많으면 두 줄만 보이고 그 안에서 스크롤 */
