@@ -112,24 +112,63 @@ function toast(text) {
 }
 
 /* ---------- 화면: 공지 ---------- */
+// 엑셀에서 일부 글자에만 준 서식(fmt: [[시작, 끝, {c 색, b 굵게, i 기울임, u 밑줄, strike 취소선, z 크기 배율}]])
+function fmtCss(st) {
+  const css = [];
+  if (/^#[0-9A-F]{6}$/i.test(st.c || "")) css.push(`color:${st.c}`);
+  if (st.b) css.push("font-weight:800");
+  if (st.i) css.push("font-style:italic");
+  const deco = [st.u && "underline", st.strike && "line-through"].filter(Boolean).join(" ");
+  if (deco) css.push(`text-decoration:${deco}`);
+  const z = Number(st.z);
+  if (z >= 0.8 && z <= 2) css.push(`font-size:${z}em`);
+  return css.join(";");
+}
+// text = 내용 중 off 위치부터의 조각. 서식 구간에 걸친 글자만 <span style>로 감싼다
+function fmtHtml(text, off, fmt) {
+  if (!fmt || !fmt.length) return esc(text);
+  const end = off + text.length;
+  const cuts = new Set([off, end]);
+  for (const [a, b] of fmt) { if (a > off && a < end) cuts.add(a); if (b > off && b < end) cuts.add(b); }
+  const pts = [...cuts].sort((x, y) => x - y);
+  let out = "";
+  for (let k = 0; k < pts.length - 1; k++) {
+    const piece = esc(text.slice(pts[k] - off, pts[k + 1] - off));
+    const hit = fmt.find(([a, b]) => a <= pts[k] && pts[k] < b);
+    const css = hit && fmtCss(hit[2]);
+    out += css ? `<span style="${css}">${piece}</span>` : piece;
+  }
+  return out;
+}
 // 주소(http…)는 눌러 열 수 있게. 나머지 글자는 모두 이스케이프
-function linkify(text) {
-  return String(text || "").split(/(https?:\/\/[^\s<>"']+)/).map((part, i) =>
-    i % 2 ? `<a href="${esc(part)}" target="_blank" rel="noopener noreferrer">${esc(part)}</a>` : esc(part)).join("");
+function linkify(text, off = 0, fmt = null) {
+  let p = off;
+  return String(text || "").split(/(https?:\/\/[^\s<>"']+)/).map((part, i) => {
+    const html = fmtHtml(part, p, fmt);
+    p += part.length;
+    return i % 2 ? `<a href="${esc(part)}" target="_blank" rel="noopener noreferrer">${html}</a>` : html;
+  }).join("");
 }
 // 글머리: 기호 한 글자(뒤 띄어쓰기 없어도 됨) 또는 "1." "가." "①" (뒤에 띄어쓰기)
 const BULLET = /^((?:[-·•∙※▣□■◆◇○●▶►▷>*✔✓]\s*)|(?:(?:\d{1,2}|[가-하])[.)]|[①-⑳])\s+)(.*)$/;
-function bodyHtml(text) {
-  return String(text).split(/\r?\n/).map((line) => {
+function bodyHtml(text, fmt) {
+  text = String(text);
+  const lines = []; // [줄이 시작하는 위치, 줄]
+  const br = /\r?\n/g;
+  let start = 0, m;
+  while ((m = br.exec(text))) { lines.push([start, text.slice(start, m.index)]); start = m.index + m[0].length; }
+  lines.push([start, text.slice(start)]);
+  return lines.map(([off, line]) => {
     const lead = line.match(/^[ \t\u3000]*/)[0];
     const ind = [...lead].reduce((n, c) => n + (c === "\t" || c === "\u3000" ? 2 : 1), 0); // 앞 칸 띄운 만큼 들여쓰기
     const rest = line.slice(lead.length).trimEnd();
     if (!rest) return '<div class="ln gap"></div>';
+    const restOff = off + lead.length;
     const style = ind ? ` style="padding-left:${ind * 0.5}em"` : "";
-    const m = rest.match(BULLET);
-    return m && m[2]
-      ? `<div class="ln hang"${style}><span class="mk">${esc(m[1].trim())}</span><span class="tx">${linkify(m[2])}</span></div>`
-      : `<div class="ln"${style}>${linkify(rest)}</div>`;
+    const b = rest.match(BULLET);
+    return b && b[2]
+      ? `<div class="ln hang"${style}><span class="mk">${esc(b[1].trim())}</span><span class="tx">${linkify(b[2], restOff + b[1].length, fmt)}</span></div>`
+      : `<div class="ln"${style}>${linkify(rest, restOff, fmt)}</div>`;
   }).join("");
 }
 function viewNotice() {
@@ -139,7 +178,7 @@ function viewNotice() {
     `<div class="notices">${list.map((n) => `<article class="notice${n.pin ? " pin" : ""}">
       <div class="n-head">${n.pin ? `<span class="n-pin">${ICON.pin}중요</span>` : ""}${n.date ? `<time datetime="${esc(n.date)}">${esc(md(n.date))}</time>` : ""}</div>
       <h2>${esc(n.title)}</h2>
-      ${n.body ? `<div class="n-body">${bodyHtml(n.body)}</div>` : ""}
+      ${n.body ? `<div class="n-body">${bodyHtml(n.body, n.fmt)}</div>` : ""}
     </article>`).join("")}</div>`;
 }
 
