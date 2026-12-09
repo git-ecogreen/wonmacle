@@ -143,6 +143,55 @@ function viewNotice() {
     </article>`).join("")}</div>`;
 }
 
+/* ---------- 홈 화면에 추가 안내 (링크로 들어온 휴대폰에만) ---------- */
+// 주소창·뒤로 버튼은 브라우저 것이라 끌 수 없다 → 홈 화면에 추가(앱처럼 전체 화면)로 안내
+const UA = navigator.userAgent;
+const IS_IOS = /iPhone|iPad|iPod/i.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const IN_KAKAO = /KAKAOTALK/i.test(UA);
+let installEvt = null; // 갤럭시 크롬이 주는 '설치' 기회
+addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; if (D && current() === "home") render(); });
+addEventListener("appinstalled", () => { hideInstall(); });
+function hideInstall() {
+  try { localStorage.setItem("installHide", "1"); } catch (e) { /* 저장 못 하면 이번만 숨김 */ }
+  installEvt = null;
+  document.querySelector(".install")?.remove();
+}
+function installBanner() {
+  let hidden = null;
+  try { hidden = localStorage.getItem("installHide"); } catch (e) { /* 무시 */ }
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  if (hidden || standalone || !matchMedia("(pointer: coarse)").matches) return ""; // 이미 앱으로 열었거나 PC면 안 보임
+  let btn, how = "";
+  if (IN_KAKAO) btn = `<button type="button" class="ib-go" data-install="kakao">${IS_IOS ? "사파리로 열기" : "크롬으로 열기"}</button>`;
+  else if (installEvt) btn = '<button type="button" class="ib-go" data-install="prompt">설치</button>';
+  else {
+    btn = '<button type="button" class="ib-go" data-install="how" aria-expanded="false">방법 보기</button>';
+    how = IS_IOS ? "아래쪽 공유 버튼(네모에 위 화살표) → '홈 화면에 추가'를 누르세요."
+      : "오른쪽 위 ⋮ 메뉴 → '홈 화면에 추가' 또는 '앱 설치'를 누르세요.";
+  }
+  return `<div class="install" role="region" aria-label="홈 화면에 추가 안내">
+    <div class="ib-row"><span class="ib-txt"><b>홈 화면에 추가</b>하면 주소창 없이 앱처럼 열려요</span>${btn}
+      <button type="button" class="ib-x" data-install="close" aria-label="안내 닫기">×</button></div>
+    ${how ? `<p class="ib-how" hidden>${esc(how)}</p>` : ""}</div>`;
+}
+document.addEventListener("click", async (ev) => {
+  const b = ev.target.closest("[data-install]");
+  if (!b) return;
+  const act = b.dataset.install;
+  if (act === "close") hideInstall();
+  else if (act === "kakao") location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(location.href.split("#")[0]);
+  else if (act === "how") {
+    const p = $(".ib-how");
+    p.hidden = !p.hidden;
+    b.setAttribute("aria-expanded", String(!p.hidden));
+  } else if (act === "prompt" && installEvt) {
+    installEvt.prompt();
+    const { outcome } = await installEvt.userChoice;
+    if (outcome === "accepted") hideInstall();
+    else { installEvt = null; if (current() === "home") render(); }
+  }
+});
+
 /* ---------- 화면: 홈(대문) ---------- */
 // 열자마자 "다음에 뭐가 있나": 다음 대회 D-day · 일요훈련 · 새 공지 · 바로가기
 function viewHome() {
@@ -172,7 +221,7 @@ function viewHome() {
     : `<p class="h-none">등록된 공지가 없습니다.</p>`;
   const go = TABS.filter(([k]) => !["home", "notice"].includes(k))
     .map(([k, label]) => `<a href="#${k}">${ICON[k]}<span>${label}</span></a>`).join("");
-  return `<h1 class="sr">원마클 홈</h1>${hero}${trainCard}
+  return `<h1 class="sr">원마클 홈</h1>${installBanner()}${hero}${trainCard}
     <section class="h-sec" aria-labelledby="h-notice"><div class="h-head"><h2 id="h-notice">새 공지</h2><a href="#notice">전체 보기</a></div>${noteList}</section>
     <nav class="h-go" aria-label="바로가기">${go}</nav>`;
 }
