@@ -356,7 +356,7 @@ function viewTraining() {
     </div></div>` +
     (people.length
       ? peopleList(people.map((x) => x.m), (m) => badge(`${attendIn(m.name, state.q)}회`, "출석"))
-      : empty(`${state.q}분기 출석 기록이 없습니다.`, "출석부 시트에 O를 입력하면 나옵니다."));
+      : empty(`${state.q}분기 출석 기록이 없습니다.`, ""));
 }
 
 /* ---------- 상세 시트 ---------- */
