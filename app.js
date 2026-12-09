@@ -151,6 +151,7 @@ const IN_KAKAO = /KAKAOTALK/i.test(UA);
 let installEvt = null; // 갤럭시 크롬이 주는 '설치' 기회
 addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; if (D && current() === "home") render(); });
 addEventListener("appinstalled", () => { hideInstall(); });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => { /* 못 해도 화면은 그대로 */ }); // 크롬 설치 조건
 function hideInstall() {
   try { localStorage.setItem("installHide", "1"); } catch (e) { /* 저장 못 하면 이번만 숨김 */ }
   installEvt = null;

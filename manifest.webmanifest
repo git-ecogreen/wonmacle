@@ -2,6 +2,7 @@
   "name": "원마클",
   "short_name": "원마클",
   "description": "원광고 동문 마라톤클럽 공지·일정·대회·훈련·회원",
+  "id": "./",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
