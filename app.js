@@ -495,6 +495,23 @@ function setupTabs() {
     scrollTo(0, 0);
     render(true);
   });
+  // 옆으로 밀면 옆 탭으로. 화면 양 끝 30px은 폰의 뒤로가기 몫, 월 버튼·대회 카드 줄은 자기 스크롤 몫
+  let from = null;
+  addEventListener("touchstart", (ev) => {
+    const t = ev.touches[0];
+    const skip = ev.touches.length > 1 || sheet.open || (window.visualViewport && visualViewport.scale > 1.01)
+      || t.clientX < 30 || t.clientX > innerWidth - 30 || ev.target.closest(".chips, .race-row, .tabs, input, select");
+    from = skip ? null : { x: t.clientX, y: t.clientY, at: ev.timeStamp };
+  }, { passive: true });
+  addEventListener("touchcancel", () => { from = null; });
+  addEventListener("touchend", (ev) => {
+    if (!from) return;
+    const t = ev.changedTouches[0], dx = t.clientX - from.x, dy = t.clientY - from.y, ms = ev.timeStamp - from.at;
+    from = null;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(dy) || ms > 600) return; // 짧거나 비스듬하거나 느리면 무시
+    const next = TABS[TABS.findIndex(([k]) => k === current()) + (dx < 0 ? 1 : -1)];
+    if (next) $(`#tabs [data-tab="${next[0]}"]`).click(); // 탭 버튼을 누른 것과 똑같이
+  }, { passive: true });
 }
 
 document.addEventListener("click", (ev) => {
