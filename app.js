@@ -463,6 +463,18 @@ function setTopH() {
   if (h) st.setProperty("--head-h", `${h.offsetHeight}px`);
 }
 
+// 새 탭 화면이 민 방향으로 미끄러져 들어온다. 위 로고 줄과 아래 탭 버튼은 그대로
+let slides = [];
+function slideIn(dir) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; // 폰에서 '동작 줄이기'를 켠 사람
+  const root = document.documentElement.classList;
+  for (const s of slides) s.cancel();
+  root.add("sliding");
+  slides = [$("#main"), $("#foot"), $(".h-club")].map((el) =>
+    el.animate([{ transform: `translateX(${dir * 100}vw)` }, { transform: "none" }], { duration: 260, easing: "cubic-bezier(.2, .7, .2, 1)" }));
+  slides[0].onfinish = () => { root.remove("sliding"); };
+}
+
 function setupTabs() {
   setTopH();
   addEventListener("resize", setTopH);
@@ -510,7 +522,9 @@ function setupTabs() {
     from = null;
     if (Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(dy) || ms > 600) return; // 짧거나 비스듬하거나 느리면 무시
     const next = TABS[TABS.findIndex(([k]) => k === current()) + (dx < 0 ? 1 : -1)];
-    if (next) $(`#tabs [data-tab="${next[0]}"]`).click(); // 탭 버튼을 누른 것과 똑같이
+    if (!next) return;
+    $(`#tabs [data-tab="${next[0]}"]`).click(); // 탭 버튼을 누른 것과 똑같이
+    slideIn(dx < 0 ? 1 : -1);
   }, { passive: true });
 }
 

@@ -394,4 +394,6 @@ body.home main { flex: 1 0 auto; width: 100%; }
 body.home .h-club { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 0 16px 12px; color: var(--navy); font-weight: 800; font-size: 1.3rem; letter-spacing: -.01em; }
 .h-club img { width: 56px; height: 56px; flex: none; }
 body:not(.home) .foot { display: none; } /* 갱신 문구는 홈에서만 */
-
+/* 탭이 미끄러져 들어오는 동안만: 화면 밖 부분이 페이지 폭을 늘려 아래 탭 버튼을 밀어내지 않게 */
+html.sliding { overflow-x: hidden; }
+html.sliding body { overflow-x: clip; }
