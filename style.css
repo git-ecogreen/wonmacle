@@ -274,7 +274,7 @@ dialog {
 dialog[open] { animation: up .22s ease-out; }
 dialog::backdrop { background: rgba(20,24,56,.45); }
 @keyframes up { from { transform: translateY(40px); opacity: 0; } }
-.sheet-body { padding: 10px 20px calc(24px + env(safe-area-inset-bottom)); height: 78vh; height: 78dvh; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; } /* 내용이 늘어도 크기 고정. 아주 작은 화면에서만 통째로 스크롤 */
+.sheet-body { padding: 10px 20px calc(24px + env(safe-area-inset-bottom)); height: 68vh; height: 68dvh; min-height: min(536px + env(safe-area-inset-bottom), 88dvh); display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; } /* 내용이 늘어도 크기 고정. 536px = 고정 칸 + 스크롤 칸 150px. 아주 작은 화면에서만 통째로 스크롤 */
 .sheet-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 -20px; padding: 0 20px; } /* 이름·연락처 아래 참가 현황만 스크롤 */
 .sheet-fix .pb { margin-bottom: 8px; }
 .sheet-fix .qbar { margin-bottom: 4px; }
