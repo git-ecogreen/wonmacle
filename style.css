@@ -37,6 +37,7 @@ body {
 a { color: var(--navy); }
 button, select, input { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; box-shadow: 0 0 0 2px #fff; border-radius: 6px; }
+#main:focus-visible { outline: none; box-shadow: none; border-radius: 0; } /* 탭을 넘기면 내용 전체에 포커스가 가는데, 그 테두리가 띠처럼 보이지 않게 */
 .top :focus-visible { outline-color: #fff; box-shadow: 0 0 0 2px var(--navy); }
 /* .sr을 품은 요소는 position: relative (스크롤 칩 밖으로 튀어나가 화면이 옆으로 밀리지 않게) */
 .chip, .badge, .bib-num { position: relative; }
