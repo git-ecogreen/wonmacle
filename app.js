@@ -387,8 +387,8 @@ function openPerson(name, from) {
   const past = D.training.sessions.filter((s) => s.date <= TODAY).length;
   sheetDates = tr.dates;
   const pbHtml = pbs.length ? `<div class="pb">${pbs.map((e) => `<div><span>${esc(e.event)} 최고기록</span><b>${esc(e.record)}</b></div>`).join("")}</div>` : "";
-  // 회원 탭: 항목 이름을 글자마다 나눠 균등 분할(CSS 양쪽 맞춤은 한글 글자 사이를 안 벌림). 낭독기는 .sr 글자를 읽는다
-  const lab = (s) => showRace && showTrain ? `<span class="eq" aria-hidden="true">${[...s].map((c) => `<span>${c}</span>`).join("")}</span><span class="sr">${s}</span>` : s;
+  // 세 탭 모두: 항목 이름을 글자마다 나눠 균등 분할(CSS 양쪽 맞춤은 한글 글자 사이를 안 벌림). 낭독기는 .sr 글자를 읽는다
+  const lab = (s) => `<span class="eq" aria-hidden="true">${[...s].map((c) => `<span>${c}</span>`).join("")}</span><span class="sr">${s}</span>`;
   const raceTop = `<h3>대회 참가 ${list.filter(joined).length}회</h3>`;
   const raceList = rows ? `<table class="rec"><thead><tr><th>날짜</th><th>대회</th><th>기록</th></tr></thead><tbody>${rows}</tbody></table>`
       : '<p class="muted">참가한 정기대회가 없습니다.</p>';

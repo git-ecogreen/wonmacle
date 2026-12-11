@@ -299,7 +299,7 @@ dialog::backdrop { background: rgba(20,24,56,.45); }
 .kv { display: grid; grid-template-columns: 92px 1fr; gap: 8px 12px; margin: 0 0 6px; }
 .kv dt { color: var(--ink-3); }
 .kv dd { margin: 0; font-weight: 700; }
-.kv .eq { display: flex; justify-content: space-between; width: 3.5em; } /* 회원 탭: 연락처·생년월일·주소를 같은 폭으로 */
+.kv .eq { display: flex; justify-content: space-between; width: 3.5em; } /* 상세 창: 연락처·생년월일·주소를 같은 폭으로 */
 .sheet-body h3 { font-size: 1rem; margin: 22px 0 8px; padding-top: 16px; border-top: 1px solid var(--line); }
 .rec { width: 100%; border-collapse: collapse; font-size: .94rem; }
 .rec th { text-align: left; color: var(--ink-3); font-weight: 600; font-size: .9rem; padding: 4px 6px; border-bottom: 1px solid var(--line); }
