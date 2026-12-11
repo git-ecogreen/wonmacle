@@ -387,6 +387,8 @@ function openPerson(name, from) {
   const past = D.training.sessions.filter((s) => s.date <= TODAY).length;
   sheetDates = tr.dates;
   const pbHtml = pbs.length ? `<div class="pb">${pbs.map((e) => `<div><span>${esc(e.event)} 최고기록</span><b>${esc(e.record)}</b></div>`).join("")}</div>` : "";
+  // 회원 탭: 항목 이름을 글자마다 나눠 균등 분할(CSS 양쪽 맞춤은 한글 글자 사이를 안 벌림). 낭독기는 .sr 글자를 읽는다
+  const lab = (s) => showRace && showTrain ? `<span class="eq" aria-hidden="true">${[...s].map((c) => `<span>${c}</span>`).join("")}</span><span class="sr">${s}</span>` : s;
   const raceTop = `<h3>대회 참가 ${list.filter(joined).length}회</h3>`;
   const raceList = rows ? `<table class="rec"><thead><tr><th>날짜</th><th>대회</th><th>기록</th></tr></thead><tbody>${rows}</tbody></table>`
       : '<p class="muted">참가한 정기대회가 없습니다.</p>';
@@ -401,9 +403,9 @@ function openPerson(name, from) {
       <div><h2 id="sheet-title">${esc(m.name)}</h2><p>${[genTxt(m.gen), m.gender].filter(Boolean).map(esc).join(" / ")}</p></div>
       <button class="close" type="button" data-close aria-label="닫기">×</button></div>
     <dl class="kv">
-      <dt>연락처</dt><dd>${t ? `<a href="tel:${esc(t)}">${esc(m.phone)}</a>` : "-"}</dd>
-      <dt>생년월일</dt><dd>${esc(birth)}</dd>
-      ${showRace && showTrain ? `<dt>주소</dt><dd>${esc(m.addr || "-")}</dd>` : ""}
+      <dt>${lab("연락처")}</dt><dd>${t ? `<a href="tel:${esc(t)}">${esc(m.phone)}</a>` : "-"}</dd>
+      <dt>${lab("생년월일")}</dt><dd>${esc(birth)}</dd>
+      ${showRace && showTrain ? `<dt>${lab("주소")}</dt><dd>${esc(m.addr || "-")}</dd>` : ""}
     </dl>
     ${showRace && showTrain // 회원 탭: 가운데 대회 기록(날짜·대회·기록)만 스크롤, 위 최고기록·아래 훈련 출석은 고정
       ? `<div class="sheet-fix">${raceTop}</div><div class="sheet-scroll">${list.some(joined) ? `<ul class="race-names">${list.filter(joined).map((e) => `<li>${esc(e.race)}</li>`).join("")}</ul>` : '<p class="muted">참가한 정기대회가 없습니다.</p>'}</div><div class="sheet-foot">${trainHtml}</div>`
