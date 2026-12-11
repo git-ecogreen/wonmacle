@@ -281,6 +281,8 @@ dialog::backdrop { background: rgba(20,24,56,.45); }
 .sheet-fix .qbar { margin-bottom: 4px; }
 .sheet-fix, .sheet-foot { flex: none; } /* 회원 탭: 대회 제목·최고기록과 훈련 출석은 고정 */
 .sheet-body .sheet-scroll { min-height: 150px; } /* 대회 기록 칸이 너무 줄지 않게 */
+.sheet-body.both { min-height: min(620px + env(safe-area-inset-bottom), 88dvh); } /* 회원 탭: 주소(최대 3줄)만큼 고정 칸이 커짐 */
+.sheet-body.both .sheet-scroll { min-height: 120px; } /* 짧은 화면(375×690)에서도 창 전체가 밀리지 않게 */
 .sheet-scroll .rec th { position: sticky; top: 0; background: var(--paper); } /* 스크롤해도 날짜·대회·기록 머리줄은 보이게 */
 .sheet-body.both h3 { margin-top: 12px; padding-top: 12px; }
 .sheet-body.both .sheet-foot h3 { margin-top: 10px; }
