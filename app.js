@@ -406,7 +406,7 @@ function openPerson(name, from) {
       ${showRace && showTrain ? `<dt>주소</dt><dd>${esc(m.addr || "-")}</dd>` : ""}
     </dl>
     ${showRace && showTrain // 회원 탭: 가운데 대회 기록(날짜·대회·기록)만 스크롤, 위 최고기록·아래 훈련 출석은 고정
-      ? `<div class="sheet-fix">${raceTop}</div><div class="sheet-scroll">${raceList}</div><div class="sheet-foot">${trainHtml}</div>`
+      ? `<div class="sheet-fix">${raceTop}</div><div class="sheet-scroll">${list.some(joined) ? `<ul class="race-names">${list.filter(joined).map((e) => `<li>${esc(e.race)}</li>`).join("")}</ul>` : '<p class="muted">참가한 정기대회가 없습니다.</p>'}</div><div class="sheet-foot">${trainHtml}</div>`
       : showRace // 대회 탭: 제목·최고기록은 고정, 날짜·대회·기록 표만 스크롤
         ? `<div class="sheet-fix">${raceTop}${pbHtml}</div><div class="sheet-scroll">${raceList}</div>`
         : /* 훈련 탭: 출석 날짜만 스크롤 */ `<div class="sheet-fix">${trainHtml}</div><div class="sheet-scroll" id="att-list">${attList(0)}</div>`}
