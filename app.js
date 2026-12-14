@@ -404,7 +404,7 @@ function openPerson(name, from) {
       <button class="close" type="button" data-close aria-label="닫기">×</button></div>
     <dl class="kv">
       <dt>${lab("연락처")}</dt><dd>${t ? `<a href="tel:${esc(t)}">${esc(m.phone)}</a>` : "-"}</dd>
-      <dt>${lab("생년월일")}</dt><dd>${esc(birth)}</dd>
+      ${showRace && showTrain ? `<dt>${lab("생년월일")}</dt><dd>${esc(birth)}</dd>` : ""}
       ${showRace && showTrain ? `<dt>${lab("주소")}</dt><dd>${esc(m.addr || "-")}</dd>` : ""}
     </dl>
     ${showRace && showTrain // 회원 탭: 가운데 대회 기록(날짜·대회·기록)만 스크롤, 위 최고기록·아래 훈련 출석은 고정
